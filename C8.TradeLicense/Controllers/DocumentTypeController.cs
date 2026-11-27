@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -35,7 +36,7 @@ namespace C8.TradeLicense.Controllers
         {
             var documentTypes = db.DocumentTypes.Where(d => d.IsActive && d.IsDeleted == false);
             ViewBag.DocumentTypeCount = documentTypes.Count();
-            return View(documentTypes.ToList());
+            return View(documentTypes.ToList().ToSortedDocumentTypes());
         }
 
         // GET: /DocumentType/Details/5

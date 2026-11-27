@@ -1,46 +1,72 @@
-﻿
-@using C8.TradeLicense.Models
-
-@*@model C8.TradeLicense.Models.LicenseApplicationDetails*@
+﻿@using C8.TradeLicense.Models
 @model C8.TradeLicense.Models.Client
 
 @{
     Client client = Model;
+    bool ro = ViewData["ReadOnly"] != null && (bool)ViewData["ReadOnly"];
+    object attrs = ro ? (object)new { @class = "form-control", @readonly = "readonly" } : new { @class = "form-control" };
 }
+
 <div>
-    <table>
-        <legend>Customer Information</legend>
+    <legend>Customer Information</legend>
+    <table class="info-table">
         <tr>
-            <td>ID Number </td>
-            <td>: @client.IdentityOrPassportNumber</td>
+            <td>ID Number</td>
+            <td><input type="text" class="form-control" value="@client.IdentityOrPassportNumber" readonly /></td>
         </tr>
         <tr>
-            <td>Name </td>
-            <td>: @client.Fullname</td>
+            <td>Name</td>
+            <td>@Html.TextBox("ClientName", client.Name, attrs)</td>
         </tr>
         <tr>
             <td>Residential Address</td>
-            <td>: @client.ResidentialAddress1, @client.ResidentialAddress2, @client.ResidentialAddress3, @client.ResidentialAddressCode</td>
+            <td>@Html.TextBox("ClientAddress", client.ResidentialAddress1, attrs)</td>
         </tr>
         <tr>
-            <td>CellPhone Number</td>
-            <td>: @client.CellphoneNumber</td>
+            <td>Cellphone Number</td>
+            <td>@Html.TextBox("ClientCellphone", client.CellphoneNumber, attrs)</td>
         </tr>
         <tr>
-            <td>Alternative CellPhone Number</td>
-            <td>: @client.AltCellphoneNumber</td>
+            <td>Alternative Cellphone Number</td>
+            <td>@Html.TextBox("ClientAltCellphone", client.AltCellphoneNumber, attrs)</td>
         </tr>
         <tr>
             <td>Telephone Number</td>
-            <td>: @client.TelephoneNumber</td>
+            <td>@Html.TextBox("ClientTelephone", client.TelephoneNumber, attrs)</td>
         </tr>
         <tr>
             <td>Email Address</td>
-            <td>: @client.EmailAddress</td>
+            <td>@Html.TextBox("ClientEmail", client.EmailAddress, attrs)</td>
         </tr>
-
+        <tr>
+            <td>Customer Type</td>
+            <td>
+                @if (ro)
+                {
+                    @Html.TextBox("CustomerType", client.CustomerType, attrs)
+                }
+                else
+                {
+                    @Html.DropDownListFor(
+                        model => model.CustomerType,
+                        new SelectList(new[] { "Individual", "Business" }, client.CustomerType),
+                        "-- Select Customer Type --",
+                        new { @class = "form-control" })
+                }
+            </td>
+        </tr>
+        <tr>
+            <td>Individual Type</td>
+            <td>
+                @if (ro)
+                {
+                    @Html.TextBox("Individual", client.Individual, attrs)
+                }
+                else
+                {
+                    @Html.TextBoxFor(model => model.Individual, new { @class = "form-control" })
+                }
+            </td>
+        </tr>
     </table>
 </div>
-
-
-

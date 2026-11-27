@@ -101,7 +101,7 @@ namespace C8.TradeLicense.Controllers
         }
 
         // GET: /Client/
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager" + "," + "Department Clerk")]
         public ActionResult Index(string currentFilter, string searchCriteria, string selectedSearch, string inputSearch, string Filter_Value, int? page)
         {
 
@@ -112,6 +112,7 @@ namespace C8.TradeLicense.Controllers
             //EmailHelper.ConstructEmailBody("test", "test");
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -140,11 +141,11 @@ namespace C8.TradeLicense.Controllers
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        clients = clients.Where(l => (l.Name.ToLower() + " " + l.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        clients = clients.Where(l => (l.Name + " " + l.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "IDPassportNumber":
                         //Search by reference number
-                        clients = clients.Where(l => l.IdentityOrPassportNumber == inputSearch).ToList();
+                        clients = clients.Where(l => l.IdentityOrPassportNumber.EqualsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -158,7 +159,7 @@ namespace C8.TradeLicense.Controllers
             int pageSize = 10;
             int pageNumber = (page ?? 1);
             ViewBag.ClientCount = clients.Count;
-            return View(clients.ToPagedList(pageNumber, pageSize));
+            return View(clients.Clients().ToPagedList(pageNumber, pageSize));
             //return View(clients.ToList());
         }
 
@@ -172,7 +173,7 @@ namespace C8.TradeLicense.Controllers
         /// <returns></returns>
         ///   POST: /Client/
         [HttpPost]
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager")]
         public ActionResult Index(int? page, string SearchCriteria, string inputSearch)
         {
 
@@ -201,9 +202,9 @@ namespace C8.TradeLicense.Controllers
                               .Include(c => c.ModifiedByUser)
                               //.Include(c => c.ClientUser)
                               .Include(c => c.ClientStatus)
-                              .Where(f => (f.Name + " " + f.Surname).Contains(inputSearch) && f.IsDeleted == false && f.IsActive).ToList();
+                              .Where(f => (f.Name + " " + f.Surname).ContainsIgnoreCase(inputSearch) && f.IsDeleted == false && f.IsActive).ToList();
 
-                searchResults = results; //.Where(c => c.Fullname.Contains(inputSearch) && c.IsDeleted == false && c.IsActive);
+                searchResults = results; //.Where(c => c.Fullname.ContainsIgnoreCase(inputSearch) && c.IsDeleted == false && c.IsActive);
             }
 
             if (searchResults.Count <= 0)
@@ -221,12 +222,12 @@ namespace C8.TradeLicense.Controllers
             int pageNumber = (page ?? 1);
             ////
 
-            return View(searchResults.Count > 0 ? searchResults.ToPagedList(pageNumber, pageSize) : clients.ToPagedList(pageNumber, pageSize));
+            return View(searchResults.Count > 0 ? searchResults.Clients().ToPagedList(pageNumber, pageSize) : clients.Clients().ToPagedList(pageNumber, pageSize));
             //return View(clients.ToList());
         }
 
         // GET: /Client/Details/5
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager")]
         public ActionResult Details(int? id)
         {
            
@@ -284,7 +285,7 @@ namespace C8.TradeLicense.Controllers
         }
 
         // GET: /Client/Create
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager")]
         public ActionResult Create()
         {
       
@@ -315,8 +316,8 @@ namespace C8.TradeLicense.Controllers
         // more details see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
-        public ActionResult Create([Bind(Include = "ClientId,IdentityOrPassportNumber,Name,Surname,ResidentialAddress1,ResidentialAddress2,ResidentialAddress3,ResidentialAddressCode,PostalAddress1,PostalAddress2,PostalAddress3,PostalAddressCode,TelephoneNumber,CellphoneNumber,AltCellphoneNumber,FaxNumber,EmailAddress,UserId,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime,NationalityOther,ExpiryPermit,CustomerType,RegNumber,BusinessName,SameAs ")] Client client, IEnumerable<HttpPostedFileBase> files, string CommentData, string Nationality, string IndividualType, string TelephoneNumberCode, string TelephoneNumber, string FaxNumbercode, string FaxNumber, string CustomerType)
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager")]
+        public ActionResult Create([Bind(Include = "ClientId,IdentityOrPassportNumber,Name,Surname,ResidentialAddress1,ResidentialAddress2,ResidentialAddress3,ResidentialAddressCode,PostalAddress1,PostalAddress2,PostalAddress3,PostalAddressCode,TelephoneNumber,CellphoneNumber,AltCellphoneNumber,FaxNumber,EmailAddress,UserId,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime,NationalityOther,ExpiryPermit,CustomerType,RegNumber,BusinessName,SameAs")] Client client, IEnumerable<HttpPostedFileBase> files, string CommentData, string Nationality, string IndividualType, string TelephoneNumberCode, string TelephoneNumber, string FaxNumbercode, string FaxNumber, string CustomerType)
         {
             Initialise();
             client.Nationality = Nationality;
@@ -449,7 +450,8 @@ namespace C8.TradeLicense.Controllers
                                                      select d).ToList();
 
                             ViewData["ClientData"] = client;
-                            TempData["Success"] = "Saved Successfully!";
+                            TempData["Success"] = " Client Saved Successfully!";
+                            return RedirectToAction("Index");
                         }
                         else
                         {
@@ -515,7 +517,7 @@ namespace C8.TradeLicense.Controllers
 
 
         // GET: /Client/Edit/5
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles =  "Licensing Clerk" + "," + "Department Manager" + "," + "Department Clerk")]
         public ActionResult Edit(int? id)
         {           
            
@@ -583,8 +585,8 @@ namespace C8.TradeLicense.Controllers
         // more details see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
-        public ActionResult Edit([Bind(Include = "ClientId,ClientUserId, ClientStatusId,IdentityOrPassportNumber,Name,Surname,ResidentialAddress1,ResidentialAddress2,ResidentialAddress3,ResidentialAddressCode,PostalAddress1,PostalAddress2,PostalAddress3,PostalAddressCode,TelephoneNumber,CellphoneNumber,AltCellphoneNumber,FaxNumber,EmailAddress,UserId,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime,NationalityOther,ExpiryPermit,CustomerType,RegNumber,BusinessName,SameAs ")] string Nationality, string IndividualType, string CustomerType, IEnumerable<HttpPostedFileBase> files, string CommentData, LicenseApplicationDetails licenseApplicationDetails)
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager" + "," + "Department Clerk" )]
+        public ActionResult Edit([Bind(Include = "ClientId,ClientUserId, ClientStatusId,IdentityOrPassportNumber,Name,Surname,ResidentialAddress1,ResidentialAddress2,ResidentialAddress3,ResidentialAddressCode,PostalAddress1,PostalAddress2,PostalAddress3,PostalAddressCode,TelephoneNumber,CellphoneNumber,AltCellphoneNumber,FaxNumber,EmailAddress,UserId,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime,NationalityOther,ExpiryPermit,CustomerType,RegNumber,BusinessName,SameAs ")] string Nationality, string IndividualType, string CustomerType, IEnumerable<HttpPostedFileBase> files, string CommentData, LicenseApplicationDetails licenseApplicationDetails, string returnUrl)
         {
             Initialise();
             int DocumentTypeId = db.DocumentTypes.Where(dt => dt.DocumentTypeKey == DocumentTypeKeys.Clientdocument).Select(d => d.DocumentTypeId).FirstOrDefault();
@@ -684,7 +686,7 @@ namespace C8.TradeLicense.Controllers
                         FirstOrDefault();
 
                     licenseApplicationDetails.CustomerDetails = licenseApplicationDetails.CustomerDetails;
-                    TempData[LicenseApplicationDetails.SuccessKey] = "Updated Successfully!";
+                    TempData[LicenseApplicationDetails.SuccessKey] = " Client Updated Successfully!";
                 }
                 else
                 {
@@ -695,7 +697,7 @@ namespace C8.TradeLicense.Controllers
                                                                  where !(from f in clientDocs select f.DocumentId).Contains(d.DocumentId)
                                                                  select d).ToList();
 
-                    TempData[LicenseApplicationDetails.SuccessKey] = "Updated Successfully!";
+                    TempData[LicenseApplicationDetails.SuccessKey] = " Client Updated Successfully!";
                 }
 
                 Client local = db.Set<Client>().Local.FirstOrDefault(l => l.ClientId == licenseApplicationDetails.CustomerDetails.ClientId);
@@ -705,13 +707,28 @@ namespace C8.TradeLicense.Controllers
                     db.Entry(local).State = EntityState.Detached;
                 }
 
-                licenseApplicationDetails.CustomerDetails.Nationality = Nationality;
-                licenseApplicationDetails.CustomerDetails.CustomerType = CustomerType;
-                licenseApplicationDetails.CustomerDetails.Individual = IndividualType;
+                if (!string.IsNullOrEmpty(Nationality))
+                {
+                    licenseApplicationDetails.CustomerDetails.Nationality = Nationality;
+                }
 
+                if (licenseApplicationDetails.CustomerDetails.Nationality == "South African National")
+                {
+                    licenseApplicationDetails.CustomerDetails.ExpiryPermit = null;
+                }
+                else if (licenseApplicationDetails.CustomerDetails.ExpiryPermit != null)
+                {
+                    licenseApplicationDetails.CustomerDetails.ExpiryPermit = licenseApplicationDetails.CustomerDetails.ExpiryPermit.Trim();
+                }
+
+                if (!string.IsNullOrEmpty(CustomerType)) licenseApplicationDetails.CustomerDetails.CustomerType = CustomerType;
+                if (!string.IsNullOrEmpty(IndividualType)) licenseApplicationDetails.CustomerDetails.Individual = IndividualType;
+
+                if (!string.IsNullOrEmpty(IndividualType)) licenseApplicationDetails.CustomerDetails.Individual = IndividualType;
                 Client client = licenseApplicationDetails.CustomerDetails;
                 db.Entry(client).State = EntityState.Modified;
                 db.SaveChanges();
+
 
                 licenseApplicationDetails.ClientOustandingDocuments = clientOustandingDocuments;
                 licenseApplicationDetails.ClientUploadList = clientDocs;
@@ -733,8 +750,13 @@ namespace C8.TradeLicense.Controllers
             licenseApplicationDetails.NationalityList = new SelectList(db.DropdownItems.Where(d => d.ItemTypeKey == TLKeys.Nationality), "ItemTypeName", "ItemTypeName", licenseApplicationDetails.CustomerDetails.Nationality);
             licenseApplicationDetails.IndividualTypeList = new SelectList(db.DropdownItems.Where(d => d.ItemTypeKey == TLKeys.IndividualType), "ItemTypeName", "ItemTypeName", licenseApplicationDetails.CustomerDetails.Individual);
 
+            // saved: go back to where the user came from, otherwise to the Customer list
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+            return RedirectToAction("Index");
 
-            return View(licenseApplicationDetails);
         }
 
 
@@ -791,7 +813,7 @@ namespace C8.TradeLicense.Controllers
         /// Redirects to create client bussiness view
         /// </summary>
         /// <returns></returns>
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Manager")]
         public ActionResult RegisterClientBusiness()
         {
 
@@ -875,7 +897,7 @@ namespace C8.TradeLicense.Controllers
         /// Checks if currect have permissions to action 
         /// </summary>
         /// <returns></returns>
-        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Manager" + "," + "Licensing Clerk" + "," + "System Admin")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Manager" + "," + "Licensing Clerk" + "," + "System Admin" + "," + "Department Manager")]
         [HttpPost]
         public bool CanAction()
         {

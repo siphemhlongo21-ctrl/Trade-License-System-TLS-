@@ -92,6 +92,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -122,11 +123,11 @@ namespace C8.TradeLicense.Controllers
             int metro_CentralSouth = db.Regions.Where(s => s.RegionKey == TLKeys.metro_CentralSouth).Select(s => s.RegionId)
                 .FirstOrDefault();
 
-            var Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && l.License.RegionId == Users.Region).OrderBy(l => l.Status.StatusName).ToList();
+            var Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && l.License.RegionId == Users.Region).ToList();
 
             if (Users.Region == allregion)
             {
-                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview).OrderBy(l => l.Status.StatusName).ToList();
+                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview).ToList();
             }
 
             else if (Users.Region == metro_CentralSouth)
@@ -136,7 +137,7 @@ namespace C8.TradeLicense.Controllers
        .FirstOrDefault();
                 int metro_central = db.Regions.Where(s => s.RegionKey == TLKeys.metro_central).Select(s => s.RegionId)
     .FirstOrDefault();
-                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && (l.License.RegionId == metro_central || l.License.RegionId == metro_south)).OrderBy(l => l.Status.StatusName).ToList();
+                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && (l.License.RegionId == metro_central || l.License.RegionId == metro_south)).ToList();
             }
             else if (Users.Region == metro_NorthWest)
 
@@ -145,29 +146,29 @@ namespace C8.TradeLicense.Controllers
 .FirstOrDefault();
                 int meto_west = db.Regions.Where(s => s.RegionKey == TLKeys.meto_west).Select(s => s.RegionId)
     .FirstOrDefault();
-                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && (l.License.RegionId == meto_west || l.License.RegionId == metro_north)).OrderBy(l => l.Status.StatusName).ToList();
+                Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && (l.License.RegionId == meto_west || l.License.RegionId == metro_north)).ToList();
             }
             if (selectedSearch != null)
             {
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        Appeal = Appeal.Where(l => (l.License.Client.Name.ToLower() + " " + l.License.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => (l.License.Client.Name + " " + l.License.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
 
-                        Appeal = Appeal.Where(l => l.License.LicenseNumber == inputSearch).ToList();
+                        Appeal = Appeal.Where(l => l.License.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
 
                         //licenses = licenses.Where(l => l.LicenseId == 0).ToList();
                         break;
                     case "BusinessName":
                         //Search by business name
-                        Appeal = Appeal.Where(l => l.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => l.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        Appeal = Appeal.Where(l => l.License.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => l.License.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -182,12 +183,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = Appeal.Count();
             ViewBag.Licenses = Appeal;
-            return View(Appeal.ToPagedList(pageNumber, pageSize));
+            return View(Appeal.ToSortedAppeals().ToPagedList(pageNumber, pageSize));
         }
 
         // GET: InspectionAppeals/Details/5

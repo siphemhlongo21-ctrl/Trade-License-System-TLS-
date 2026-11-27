@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -21,7 +22,7 @@ namespace C8.TradeLicense.Controllers
             var itemconditions = db.ItemConditions.Include(i => i.CreatedByUser).Include(i => i.ItemType).Include(i => i.ModifiedByUser)
                 .Where(i => i.IsActive && i.IsDeleted == false);
             ViewBag.ItemConditionCount = itemconditions.Count();
-            return View(itemconditions.ToList());
+            return View(itemconditions.ToList().ItemConditions());
         }
 
         // GET: /ItemCondition/Details/5

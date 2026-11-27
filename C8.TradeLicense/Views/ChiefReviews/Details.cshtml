@@ -156,7 +156,7 @@
                         <br />
                         <br />
                         <br />
-                        @Html.Partial("~/Views/Shared/_ClientPartial.cshtml")
+                        @Html.Partial("~/Views/Shared/_ClientPartial.cshtml",client)
                         <br>
                         <br>
                         <br>
@@ -166,7 +166,7 @@
                         <br />
                         <br />
                         <br />
-                        @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml")
+                        @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml", business)
                         <br />
                         <br />
                         <br />
@@ -176,7 +176,7 @@
                         <br />
                         <br />
                         <br />
-                        @Html.Partial("~/Views/Shared/_LicencePartial.cshtml")
+                        @Html.Partial("~/Views/Shared/_LicencePartial.cshtml", license)
                         <br />
                         <br />
                         <br />
@@ -186,7 +186,7 @@
                         <br />
                         <br />
                         <br />
-                        @Html.Partial("~/Views/Shared/_DepartmentcirculationHistoryPartial.cshtml")
+                         @Html.Partial("~/Views/Shared/_DepartmentcirculationHistoryPartial.cshtml", ViewData["DepartmentCirculationHistoryVM"])   
                         <br />
                         <br />
                         <br />
@@ -199,9 +199,10 @@
                         <br />
                         <br />
 
-                        @Html.Partial("~/Views/Shared/_InspectionResponsePartialList.cshtml")
-
-
+                        @Html.Partial(
+     "~/Views/Shared/_InspectionResponsePartialList.cshtml",
+     ViewData["LicenseApplicationDetails"] as C8.TradeLicense.Models.LicenseApplicationDetails
+ )
 
                         <br />
                         <br />
@@ -213,7 +214,7 @@
                         <br />
                         <br />
 
-                        @Html.Partial("~/Views/Shared/_ReviewPartial.cshtml")
+                        @Html.Partial("~/Views/Shared/_ReviewPartial.cshtml", ViewData["LicenseApplicationDetails"] as C8.TradeLicense.Models.LicenseApplicationDetails)
 
 
 

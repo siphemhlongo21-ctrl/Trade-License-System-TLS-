@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -33,9 +34,9 @@ namespace C8.TradeLicense.Controllers
         [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "System Admin")]
         public ActionResult Index()
         {
-            var itemsubcategories = db.ItemSubCategories.Include(i => i.CreatedByUser).Include(i => i.ItemType).Include(i => i.ModifiedByUser).Where(i => i.IsDeleted == false && i.IsActive).OrderBy(i => i.ItemType.ItemTypeName);
+            var itemsubcategories = db.ItemSubCategories.Include(i => i.CreatedByUser).Include(i => i.ItemType).Include(i => i.ModifiedByUser).Where(i => i.IsDeleted == false && i.IsActive);
             ViewBag.ItemSubCategoryCount = itemsubcategories.Count();
-            return View(itemsubcategories.ToList());
+            return View(itemsubcategories.ToList().ToSortedItemSubCategories());
         }
 
         // GET: /ItemSubCategory/Details/5

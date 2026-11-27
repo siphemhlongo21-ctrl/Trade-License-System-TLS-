@@ -98,6 +98,7 @@ namespace C8.TradeLicense.Controllers
 
                     //TG20150309a.
                     //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                     {
                         page = 1;
@@ -137,11 +138,11 @@ namespace C8.TradeLicense.Controllers
                         {
                             case "ClientName":
                             //Search by client name
-                            InspectionRequests = InspectionRequests.Where(i => (i.Client.Name.ToLower() + " " + i.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            InspectionRequests = InspectionRequests.Where(i => (i.Client.Name + " " + i.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                                 break;
                             case "BusinessName":
                             //Search by business name
-                            InspectionRequests = InspectionRequests.Where(i => i.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            InspectionRequests = InspectionRequests.Where(i => i.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                                 break;
                             default:
                             InspectionRequests = InspectionRequests.ToList();
@@ -156,13 +157,13 @@ namespace C8.TradeLicense.Controllers
                     }
 
                     int pageNumber = page ?? 1;
-                    int pageSize = 5;
+                    int pageSize = 10;
                     ViewBag.CurrentFilter = inputSearch;
                     ViewBag.selecetedSearch = selectedSearch;
                     
                     ViewBag.InspectionResponseCount = InspectionRequests.Count();
 
-                    return View(InspectionRequests.ToPagedList(pageNumber, pageSize));
+                    return View(InspectionRequests.InspectionRequests().ToPagedList(pageNumber, pageSize));
                 
             }
             catch (Exception)

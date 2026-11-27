@@ -7,6 +7,7 @@ using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using C8.TradeLicense.DataAccessLayer;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 
 namespace C8.TradeLicense.Controllers
@@ -19,7 +20,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             var licenseApplicationConditions = db.LicenseApplicationConditions.Include(l => l.Condition).Include(l => l.CreatedByUser).Include(l => l.License).Include(l => l.ModifiedByUser);
-            return View(licenseApplicationConditions.ToList());
+            return View(licenseApplicationConditions.ToList().ToSortedLicenseApplicationConditions());
         }
 
         // GET: LicenseApplicationConditions/Details/5
@@ -118,7 +119,7 @@ namespace C8.TradeLicense.Controllers
             ViewBag.CreatedByUserId = new SelectList(db.Users, "UserId", "FirstName");
             ViewBag.LicenseId = new SelectList(db.Licenses, "LicenseId", "LicenseNumber");
             ViewBag.ModifiedByUserId = new SelectList(db.Users, "UserId", "FirstName");
-            return View(licenseApplicationConditions.ToList());
+            return View(licenseApplicationConditions.ToList().ToSortedLicenseApplicationConditions());
         }
 
         // POST: LicenseApplicationConditions/Create

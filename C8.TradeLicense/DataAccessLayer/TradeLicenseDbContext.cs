@@ -278,7 +278,8 @@ namespace C8.TradeLicense.DataAccessLayer
                 }
 
                 // Save audit trail.
-                base.SaveChanges();
+               base.SaveChanges();
+
 
 
             }

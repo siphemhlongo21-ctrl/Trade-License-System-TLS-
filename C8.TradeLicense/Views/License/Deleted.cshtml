@@ -91,28 +91,29 @@
                     <tr>
                         <th>License Number</th>
                         <th>
-                            @Html.DisplayNameFor(model => model.RegionDetails.RegionName)                  
+                            @Html.DisplayNameFor(model => model.RegionDetails.RegionName)
                         </th>
                         <th>
                             @Html.DisplayNameFor(model => model.BusinessDetails.ProposedTradeName)
                         </th>
                         <th>
-                            @Html.DisplayNameFor(model => model.CustomerDetails.Fullname)                      
+                            @Html.DisplayNameFor(model => model.CustomerDetails.Fullname)
                         </th>
                         <th>
-                            @Html.DisplayNameFor(model => model.LicenseDetails.LicenseType.LicenseTypeName)                    
+                            @Html.DisplayNameFor(model => model.LicenseDetails.LicenseType.LicenseTypeName)
                         </th>
                         <th>
-                            @Html.DisplayNameFor(model => model.LicenseDetails.ApplicationDateTime)                  
+                            @Html.DisplayNameFor(model => model.LicenseDetails.ApplicationDateTime)
                         </th>
                         <th>
-                            @Html.DisplayNameFor(model => model.LicenseDetails.migratedLicense)                      
+                            @Html.DisplayNameFor(model => model.LicenseDetails.migratedLicense)
                         </th>
                         <th>
-                            @Html.DisplayNameFor(model => model.LicenseDetails.Status.StatusName)            
+                            @Html.DisplayNameFor(model => model.LicenseDetails.Status.StatusName)
                         </th>
-           
-                        <th></th>
+
+                        <th style="text-align: center;">Action</th>
+
                     </tr>
 
                     @foreach (var item in Model.DeletedLicensePageList)
@@ -151,25 +152,38 @@
                                 <th>
                                     @Html.DisplayFor(modelItem => item.Status.StatusName)
                                 </th>
-               
 
-                                <td>
+
+                                
                                     @{
                                         License License = db.Licenses.Find(item.LicenseId);
-                         
-                                        <a href="@Url.Action("Details", new { id = item.LicenseId,Screen ="Deleted" })">
-                                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                                            <span class="sr-only">Details</span>
-                                        </a>
-                                        <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId ,Screen ="Deleted"})">
-                                            <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                            <span class="sr-only">Documents</span>
-                                        </a>
-                                 
-                                    }
-                                </td>
 
-                            </tr>
+                                    <td style="vertical-align: middle; text-align: center;">
+                                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Actions &nbsp;
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-right">
+
+                                                <li>
+                                                    <a href="@Url.Action("Details", new { id = item.LicenseId, Screen = "Deleted" })">
+                                                        <i class="glyphicon glyphicon-list"></i> View Details
+                                                    </a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "Deleted" })">
+                                                        <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                                    </a>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                    </td>
+
+                                    }
+
+                                </tr>
                         }
 
                 </table>
@@ -179,7 +193,7 @@
 
                Page @(Model.DeletedLicensePageList.PageCount < Model.DeletedLicensePageList.PageNumber ? 0 : Model.DeletedLicensePageList.PageNumber) of @Model.DeletedLicensePageList.PageCount
                     @Html.PagedListPager(Model.DeletedLicensePageList, page => Url.Action("Deleted",
-                  new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = Model.CurrentFilter }))
+                  new { page, SearchCriteria = Request.QueryString["SearchCriteria"], currentFilter = Model.CurrentFilter }))
 
 
                 

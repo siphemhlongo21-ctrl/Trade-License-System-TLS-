@@ -5,7 +5,19 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<style>
+    .dropdown-menu > li > a.action-link:hover,
+    .dropdown-menu > li > a.action-link:focus {
+        background-color: #ff5540;
+        color: white !important;
+        text-decoration: none;
+    }
 
+        .dropdown-menu > li > a.action-link:hover i,
+        .dropdown-menu > li > a.action-link:focus i {
+            color: white !important;
+        }
+</style>
 
 <p>
     @Html.ActionLink("Add Condition", "Create",null, new { @class = "btn btn-outline-warning" })
@@ -19,86 +31,97 @@
         <table class="table">
             <tr>
                 @*<th>
-                    @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
-                </th>*@
+            @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
+        </th>*@
                 @*<th>
-                    @Html.DisplayName("Item Type")
-                </th>*@
+            @Html.DisplayName("Item Type")
+        </th>*@
                 @*<th>
-                    @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
-                </th>*@
+            @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
+        </th>*@
                 <th>
                     @Html.DisplayNameFor(model => model.ConditionName)
                 </th>
                 @*<th>
-                    @Html.DisplayNameFor(model => model.ConditionDescription)
-                </th>*@
+            @Html.DisplayNameFor(model => model.ConditionDescription)
+        </th>*@
                 @*<th>
-                    @Html.DisplayNameFor(model => model.IsActive)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.IsDeleted)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.IsLocked)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CreatedDateTime)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.ModifiedDateTime)
-                </th>*@
-                <th></th>
+            @Html.DisplayNameFor(model => model.IsActive)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsDeleted)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsLocked)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CreatedDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ModifiedDateTime)
+        </th>*@
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
             {
                 <tr>
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.CreatedByUser.FirstName)
-                    </td>*@
+            @Html.DisplayFor(modelItem => item.CreatedByUser.FirstName)
+        </td>*@
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.ItemCondition.ItemConditionName)
-                    </td>*@
+            @Html.DisplayFor(modelItem => item.ItemCondition.ItemConditionName)
+        </td>*@
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.ModifiedByUser.FirstName)
-                    </td>*@
+            @Html.DisplayFor(modelItem => item.ModifiedByUser.FirstName)
+        </td>*@
                     <td>
                         @Html.DisplayFor(modelItem => item.ConditionName)
                     </td>
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.ConditionDescription)
-                    </td>*@
+            @Html.DisplayFor(modelItem => item.ConditionDescription)
+        </td>*@
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.IsActive)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.IsDeleted)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.IsLocked)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CreatedDateTime)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.ModifiedDateTime)
-                    </td>*@
-                    <td>
-                        <a href="@Url.Action("Edit", new { id = item.ConditionId })" >
-                            <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                            <span class="sr-only">Edit</span>
-                        </a>
-                     
-                        <a href="@Url.Action("Details", new { id = item.ConditionId })">
-                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                            <span class="sr-only">Details</span>
-                        </a>
-                        <a href="@Url.Action("Delete", new { id = item.ConditionId })" style="color:red">
-                            <i class="glyphicon glyphicon-remove" title="Delete"></i>
-                        </a>
-                        <span class="sr-only">Delete </span>
-                        
+            @Html.DisplayFor(modelItem => item.IsActive)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.IsDeleted)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.IsLocked)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.CreatedDateTime)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.ModifiedDateTime)
+        </td>*@
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+
+                                <li>
+                                    <a href="@Url.Action("Edit", new { id = item.ConditionId  })" class="action-link">
+                                        <i class="glyphicon glyphicon-pencil"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.ConditionId  })" class="action-link">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="@Url.Action("Delete", new { id = item.ConditionId })" class="action-link">
+                                        <i class="glyphicon glyphicon-trash"></i> Delete
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }

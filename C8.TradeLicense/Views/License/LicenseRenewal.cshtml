@@ -13,9 +13,9 @@
 
         $(function () {
 
-            $('#btnSearch').click(function () {
+            $('#btnSearchLegacyOff').click(function () {
                 var inp = $("#inputSearch").val();
-                var criteria = $("input[name=SearchCriteria]:checked").val();
+                var criteria = $("input[name=selectedSearch]:checked").val();
                 $(document).trigger("clear-alert-id.errormsg");
 
                 if (criteria == null) {
@@ -32,7 +32,7 @@
                 if (!$('#inputSearch').val()) {
                     e.preventDefault(); // Prevents Form POST when textbox is empty
                 } else
-                    if ($("input[name=SearchCriteria]:checked").val() == null) {
+                    if ($("input[name=selectedSearch]:checked").val() == null) {
                         e.preventDefault(); // Prevents Form POST when search criteria is not selected
                     }
             });
@@ -152,8 +152,7 @@
                     <th>
                         @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
                     </th>*@
-                <th>Action</th>
-            </tr>
+            <th style="text-align: center;">Actions</th>            </tr>
 
             @foreach (var item in Model)
             {
@@ -200,17 +199,30 @@
                         <td>
                             @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
                         </td>*@
-                    <td>
-                        <a href="@Url.Action("Details", new { id = item.LicenseId })">
-                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                            <span class="sr-only">Details</span>
-                        </a>
-                        <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen ="LicenseRenewal" })">
-                            <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                            <span class="sr-only">Documents</span>
-                        </a>
-                        @*@Html.ActionLink("Renew", "renewedStatus", new { id = item.LicenseId , screen = "PendingRenewal" })*@
-                    </td>
+                <td style="vertical-align: middle; text-align: center;">
+                    <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Actions &nbsp;
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+
+                            <li>
+                                <a href="@Url.Action("Details", new { id = item.LicenseId })">
+                                    <i class="glyphicon glyphicon-list"></i> View Details
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "LicenseRenewal" })">
+                                    <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                </a>
+                            </li>
+
+                            @*@Html.ActionLink("Renew", "renewedStatus", new { id = item.LicenseId , screen = "PendingRenewal" })*@
+
+                        </ul>
+                    </div>
+                </td>
                    
                 </tr>
             }

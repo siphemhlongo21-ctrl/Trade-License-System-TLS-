@@ -24,6 +24,7 @@ namespace C8.TradeLicense.Models
         public virtual InspectionRequest InspectionRequest { get; set; }
 
         [Display(Name = "Inspection Date")]
+        [Required(ErrorMessage = "Date is required")]
         public DateTime InspectionDateTime { get; set; }
 
         [Display(Name = "Inspection Failure Count")]

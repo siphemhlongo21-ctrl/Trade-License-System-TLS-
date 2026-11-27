@@ -48,6 +48,8 @@ namespace C8.TradeLicense.Keys
         public const string PendingBusinessClearance = "PendingBusinessClearance";
         public const string BusinessApproved = "BusinessApproved";
         public const string PendingClientClearance = "PendingClientClearance";
+        public const string BusinessDeclined = "BusinessDeclinded";
+
 
 
         public const string ClientApproved = "ClientApproved";
@@ -75,5 +77,6 @@ namespace C8.TradeLicense.Keys
         public const string LicenseAmendmentRequested = "LicenseAmendmentRequested"; 
         public const string LicenseAmendmentRejected = "LicenseAmendmentRejected";
         public const string LicenseAmendmentApproved = "LicenseAmendmentApproved";
+        public static string LicenseAbandoned = "LicenseAbandoned";
     }
 }

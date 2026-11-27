@@ -41,9 +41,21 @@
 {
     <div class="alert alert-info">
         <h5 style="font-family: italic">Select a search option below.</h5>
-        @Html.RadioButton("selectedSearch", "BusinessName")&nbsp;Business Name
-        @Html.RadioButton("selectedSearch", "ClientName")&nbsp;Client Name
-        @Html.RadioButton("selectedSearch", "ReferenceNo")&nbsp;License Number
+        @{
+            string selectedSearch = ViewBag.selecetedSearch as string;
+        }
+
+        @Html.RadioButton("selectedSearch", "BusinessName",
+            string.IsNullOrEmpty(selectedSearch) || selectedSearch == "BusinessName")
+        &nbsp; Business Name
+
+        @Html.RadioButton("selectedSearch", "ClientName",
+            selectedSearch == "ClientName")
+        &nbsp; Client Name
+
+        @Html.RadioButton("selectedSearch", "ReferenceNo",
+            selectedSearch == "ReferenceNo")
+        &nbsp; License Number
         @Html.TextBox("inputSearch", ViewBag.FilterValue as string)
         <input type="submit" value="Search" id="btnSearch" />
         <a href="@Url.Action("Index")">

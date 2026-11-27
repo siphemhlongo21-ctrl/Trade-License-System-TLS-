@@ -4,28 +4,28 @@
 @using C8.TradeLicense.Models
 @using C8.TradeLicense.Keys;
 <script type="text/javascript">
-    //$(document).ready(function () {
-    //    $('#inputSearch').prop('disabled', true);
-    //    $('#btnSearch').prop('disabled', true);
-    //});
+        //$(document).ready(function () {
+        //    $('#inputSearch').prop('disabled', true);
+        //    $('#btnSearch').prop('disabled', true);
+        //});
 
-    $(function () {
-        $('#btnSearch').click(function () {
-            var inp = $("#inputSearch").val();
-            var criteria = $("input[name=selectedSearch]:checked").val();
-            $(document).trigger("clear-alert-id.errormsg");
+        $(function () {
+            $('#btnSearch').click(function () {
+                var inp = $("#inputSearch").val();
+                var criteria = $("input[name=selectedSearch]:checked").val();
+                $(document).trigger("clear-alert-id.errormsg");
 
-            if (criteria == null) {
-                alert("Please choose a search criteria!");
+                if (criteria == null) {
+                    alert("Please choose a search criteria!");
 
-            } else {
-                if (inp.length <= 0) {
-                    alert("Please enter a value to search for!");
+                } else {
+                    if (inp.length <= 0) {
+                        alert("Please enter a value to search for!");
 
-                }   
-            }
+                    }
+                }
 
-        });
+            });
 
         $('#SelectionSearch-form').submit(function (e) {
             if (!$('#inputSearch').val()) {
@@ -36,14 +36,17 @@
                 }
         });
     });
+
+    
 </script>
 @{
     ViewBag.Title = "Index";
+
     var db = new TradeLicenseDbContext();
 
+    var approvedStatusId = db.Status.Where(s => s.StatusKey == StatusKeys.ClientApproved).Select(s => s.StatusId).FirstOrDefault();
+    var businesses = (IEnumerable<Business>)ViewData["ClientBusinessesList"];
 
-        var businesses = (IEnumerable<Business>)ViewData["ClientBusinessesList"];
-   
 }
 
 
@@ -56,8 +59,17 @@
         <h5>Select Search Option Below:</h5>
         <div id="SelectionSearch" class="form-group " align="left">
 
-            @Html.RadioButton("selectedSearch", "ClientName")&nbsp;Customer Name
-            @Html.RadioButton("selectedSearch", "IDPassportNumber")&nbsp;ID/Passport
+            @{
+                string selectedSearch = ViewBag.selecetedSearch as string;
+            }
+
+            @Html.RadioButton("selectedSearch", "ClientName",
+                string.IsNullOrEmpty(selectedSearch) || selectedSearch == "ClientName")
+            &nbsp; Customer Name
+
+            @Html.RadioButton("selectedSearch", "IDPassportNumber",
+                selectedSearch == "IDPassportNumber")
+            &nbsp; ID/Passport
             @Html.TextBox("inputSearch", ViewBag.FilterValue as string)
             <input type="submit" value="Search" id="btnSearch" />
             <a href="@Url.Action("Index")">
@@ -70,6 +82,16 @@
         </div>
     </div>
 }
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        <span class="glyphicon glyphicon-ok-circle" aria-hidden="true"></span>
+        @TempData["Success"].ToString()
+    </div>
+}
+
+
 @if (TempData["Error"] != null)
 {
     <div class="alert-danger">
@@ -94,7 +116,7 @@
                 </th>
                 <th>
                     @Html.DisplayNameFor(model => model.First().Name)
-                 
+
                 </th>
                 <th>
                     @Html.DisplayNameFor(model => model.First().ResidentialAddress)
@@ -106,7 +128,7 @@
                     @Html.DisplayNameFor(model => model.First().TelephoneNumber)
                 </th>
                 <th>
-                   @Html.DisplayNameFor(model => model.First().CellphoneNumber)
+                    @Html.DisplayNameFor(model => model.First().CellphoneNumber)
                 </th>
 
                 <th>
@@ -140,113 +162,107 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.EmailAddress)
                     </td>
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown" style="display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
 
-                    <td style="width: 20px">
-@{ @*if (businesses.Count() > 0)
-                {
-                    var id = businesses.Where(b => b.ClientId == item.ClientId).Count();
-                    if (id == 0)
-                    {
-                        <a href="@Url.Action("Edit", new { id = item.ClientId })">
-                            <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                            <span class="sr-only">Edit</span>
-                        </a>
-            }
+                                @if (item.ClientStatusId == approvedStatusId)
+                                {
+                                    if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Edit", new { id = item.ClientId })">
+                                                <i class="glyphicon glyphicon-pencil"></i> Edit
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Edit", new { id = item.ClientId })">
+                                            <i class="glyphicon glyphicon-pencil"></i> Edit
+                                        </a>
+                                    </li>
+                                }
 
-    }*@
-if (item.ClientStatusId == db.Status.Where(s => s.StatusKey == StatusKeys.ClientApproved).Select(s => s.StatusId).FirstOrDefault())
-{
-    if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
-    {
-        <a href="@Url.Action("Edit", new { id = item.ClientId })">
-            <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-            <span class="sr-only">Edit</span>
-        </a>
-    }
-}
-else
-{
-    <a href="@Url.Action("Edit", new { id = item.ClientId })">
-        <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-        <span class="sr-only">Edit</span>
-    </a>
-}
-}
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.ClientId })">
+                                        <i class="glyphicon glyphicon-list"></i> View Details
+                                    </a>
+                                </li>
 
-                        <a href="@Url.Action("Details", new { id = item.ClientId })">
-                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                            <span class="sr-only">Details</span>
-                        </a>
-                        @{
-                if (ViewBag.CanAction)
-                {
-                    <a href="@Url.Action("Delete", new {id = item.ClientId})">
-                        <i class="glyphicon glyphicon-remove" title="Delete" style="color:red"></i>
-                        <span class="sr-only">Delete</span>
-                    </a>
-                }
-                        }
+                                @if (ViewBag.CanAction)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Delete", new { id = item.ClientId })">
+                                            <i class="glyphicon glyphicon-remove text-danger"></i> Delete
+                                        </a>
+                                    </li>
+                                }
 
+                                @if (item.ClientStatusId == approvedStatusId)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Create", "Business", new { id = item.ClientId })">
+                                            <i class="glyphicon glyphicon-plus"></i> Add Business
+                                        </a>
+                                    </li>
+                                }
 
-                        @{
-
-                if (item.ClientStatusId == db.Status.Where(s => s.StatusKey == "ClientApproved").Select(s => s.StatusId).
-                    FirstOrDefault())
-                {
-                    <a href="@Url.Action("Create", "Business", new {id = item.ClientId})">
-                        <i class="glyphicon glyphicon-plus" title="Add Business"></i>
-                        <span class="sr-only">Create Business</span>
-                    </a>
-                }
-
-                        }
-
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }
+
 
         </table>
         <div align="center">
             Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
             @Html.PagedListPager(Model, page => Url.Action("Index",
-     new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+                new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+
             @*Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount*@
             @*@Html.PagedListPager(Model, page => Url.Action("Index",
-                new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter }))*@
+            new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter }))*@
             @*@if (Model.HasPreviousPage)
-                {
-                    <a href="@Url.Action("Index", new { page = 1 })">
-                        <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
-                    </a>
-                    @Html.Raw(" ");
-                    <a href="@Url.Action("Index", new { page = Model.PageNumber - 1 })">
-                        <i class="glyphicon glyphicon-backward" title="Previous"></i>
-                    </a>
-                }
-                else
-                {
+            {
+                <a href="@Url.Action("Index", new { page = 1 })">
                     <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
-                    @Html.Raw(" ");
+                </a>
+                @Html.Raw(" ");
+                <a href="@Url.Action("Index", new { page = Model.PageNumber - 1 })">
                     <i class="glyphicon glyphicon-backward" title="Previous"></i>
-                }
+                </a>
+            }
+            else
+            {
+                <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
+                @Html.Raw(" ");
+                <i class="glyphicon glyphicon-backward" title="Previous"></i>
+            }
 
-                @if (Model.HasNextPage)
-                {
-                    <a href="@Url.Action("Index", new { page = Model.PageNumber + 1 })">
-                        <i class="glyphicon glyphicon-forward" title="Next"></i>
-                    </a>
-                    @Html.Raw(" ");
-                    <a href="@Url.Action("Index", new { page = Model.PageCount })">
-                        <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
-                    </a>
-
-                }
-                else
-                {
+            @if (Model.HasNextPage)
+            {
+                <a href="@Url.Action("Index", new { page = Model.PageNumber + 1 })">
                     <i class="glyphicon glyphicon-forward" title="Next"></i>
-                    @Html.Raw(" ")
+                </a>
+                @Html.Raw(" ");
+                <a href="@Url.Action("Index", new { page = Model.PageCount })">
                     <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
-                }*@
+                </a>
+
+            }
+            else
+            {
+                <i class="glyphicon glyphicon-forward" title="Next"></i>
+                @Html.Raw(" ")
+                <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
+            }*@
         </div>
     </div>
 </div>

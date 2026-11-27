@@ -8,6 +8,7 @@ using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using System.Threading.Tasks;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using Microsoft.AspNet.Identity;
@@ -85,6 +86,7 @@ namespace C8.TradeLicense.Controllers
             {
                 //TG20150309a.
                 //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -110,11 +112,11 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "UserFirstName":
                             //Search by User First Name
-                            users = users.Where(u => (u.FirstName.ToLower() + " " + u.LastName.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            users = users.Where(u => (u.FirstName + " " + u.LastName).ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "UserName":
                             //Search by login UserName
-                            users = users.Where(u => (u.Username.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            users = users.Where(u => (u.Username.ToLower()).ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         default:
                             users = users.ToList();
@@ -131,7 +133,7 @@ namespace C8.TradeLicense.Controllers
                 int pageSize = 10;
                 int pageNumber = (page ?? 1);
                 ViewBag.UserCount = users.Count;
-                return View(users.ToPagedList(pageNumber, pageSize));
+                return View(users.ToSortedUsers().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {

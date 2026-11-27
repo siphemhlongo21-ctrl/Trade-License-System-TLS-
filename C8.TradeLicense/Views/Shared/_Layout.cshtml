@@ -170,6 +170,57 @@
             min-width: 300px;
               z-index: 100040;
         }
+        .menu-arrow {
+            transition: transform 0.2s ease;
+            color: white;
+        }
+
+            .menu-arrow.open {
+                transform: rotate(180deg);
+            }
+
+
+
+        @@media (min-width: 992px) {
+            /* text boxes and dropdowns: 75% of the row */
+            .form-horizontal .form-group > .col-md-3,
+            dl.dl-horizontal dd > .col-md-3 {
+                width: 75%;
+                max-width: 75%;
+                flex: 0 0 75%;
+            }
+
+            /* phone rows: label + Code + Number should end where the full-width boxes end */
+            .form-horizontal .form-group > .col-md-1 + .col-md-3 {
+                width: 66.6667%;
+                max-width: 66.6667%;
+                flex: 0 0 66.6667%;
+            }
+
+            /* short Code boxes: keep the "required" message on one line */
+            .form-horizontal .form-group > .col-md-1 .field-validation-error,
+            .form-horizontal .form-group > .col-md-1 .text-danger,
+            .form-horizontal .form-group > .col-md-1 .error {
+                white-space: nowrap;
+            }
+        }
+
+        #step1 table td input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+        #step1 table td select {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 34px;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+                .info-table { width: 100%; max-width: 900px; margin: 0 auto; text-align: left; border-collapse: collapse; }
+        .info-table td { padding: 8px 14px; vertical-align: middle; border-bottom: 1px solid #eee; }
+        .info-table td:first-child { width: 260px; font-weight: 600; color: #333; white-space: nowrap; }
+        .info-table input.form-control { width: 100%; max-width: 500px; height: 34px; }
+
     </style>
 
 
@@ -180,6 +231,7 @@
     @Scripts.Render("~/bundles/jqueryvalidate")
     @Scripts.Render("~/bundles/jqueryui")
 
+<script>(function(){try{if(window.matchMedia("(min-width: 992px)").matches&&window.localStorage.getItem("tls.sidebar.collapsed")==="1"){document.documentElement.classList.add("tls-sidebar-collapsed");}}catch(e){}})();</script>
 </head>
 <body>
     <script>
@@ -219,16 +271,6 @@
             
             <!-- Search Form -->
             <!-- Logout  -->
-            <div class="navbar-collapse collapse" style="padding-right:10px;">
-                <ul class="nav navbar-nav navbar-right">
-                    <li >
-                        <a class="nav-link" href="javascript:document.getElementById('logoutForm').submit()">
-                            @*<span class="material-icons pmd-list-icon pmd-sm">power_settings_new</span>*@
-                            <span style="color:white;font-weight:bold" class="media-body">Logout  </span>
-                        </a>
-                    </li>
-                </ul>
-                </div>
 </nav>
 
         <!-- Header Ends -->
@@ -298,12 +340,12 @@
                     if (User.IsInRole("System Admin"))
                     {
                         <li class="nav-item" style="border-left: 2px solid red;">
-                            <a class="nav-link" data-toggle="collapse" href="#admin-menu">
+                            <a class="nav-link menu-toggle" href="#admin-menu">
                                 <i class="material-icons pmd-list-icon pmd-sm md-light">
                                     exit_to_app
                                 </i>
                                 <span class="media-body">Admin</span>
-                                <div class="media-right media-bottom"><i class="dic-more-vert dic"></i></div>
+                                <i class="material-icons menu-arrow">expand_more</i>
                             </a>
                             <ul class="collapse" id="admin-menu" data-parent="#basicSidebar" style="background-color:cornflowerblue;color:white;padding-bottom:2px;">
                                 <li class="nav-item">@Html.ActionLink("Type Of Businesses", "Index", "BusinessType", null, new { @class = "nav-link" })</li>
@@ -357,12 +399,12 @@
                             @*<li>@Html.ActionLink("Clients", "Index", "Client")</li>*@
 
                             <li class="nav-item" style="border-left: 2px solid red;">
-                                <a class="nav-link" data-toggle="collapse" href="#Migratedlicense-menu">
+                                <a class="nav-link menu-toggle" href="#Migratedlicense-menu">
                                     <i class="material-icons pmd-list-icon pmd-sm md-light">
                                         folder
                                     </i>
                                     <span class="media-body">Migrated Licenses</span>
-                                    <div class="media-right media-bottom"><i class="dic-more-vert dic"></i></div>
+                                    <div class="media-right media-bottom"><i class="material-icons menu-arrow">expand_more</i></div>
                                 </a>
                                 <ul class="collapse" id="Migratedlicense-menu" data-parent="#basicSidebar" style="background-color:cornflowerblue;color:white;padding-bottom:2px;">
 
@@ -443,9 +485,9 @@
                                     <span class="media-body">Inspectors Response</span>
                                 </a>
                             </li>
-                        }
-                        ///licence clerk and inspector
-                        if (User.IsInRole("Department Clerk") || User.IsInRole("Licensing Clerk") || User.IsInRole("System Admin") || User.IsInRole("Department Inspector"))
+                    }
+                    ///licence clerk and inspector
+                    if (User.IsInRole("Department Clerk") ||User.IsInRole("Department Manager") || User.IsInRole("Licensing Clerk") || User.IsInRole("System Admin") || User.IsInRole("Department Inspector"))
                         {
                             @*<li>@Html.ActionLink("License Approval", "Index", "InspectionResponse")</li>*@
 
@@ -580,12 +622,12 @@
                         {
 
                             <li class="nav-item" style="border-left: 2px solid red;">
-                                <a class="nav-link" data-toggle="collapse" href="#license-menu">
+                                <a class="nav-link menu-toggle" href="#license-menu">
                                     <i class="material-icons pmd-list-icon pmd-sm md-light">
                                         notifications
                                     </i>
                                     <span class="media-body">Licenses</span>
-                                    <div class="media-right media-bottom"><i class="dic-more-vert dic"></i></div>
+                                    <div class="media-right media-bottom"><i class="material-icons menu-arrow">expand_more</i></div>
                                 </a>
                                 <ul class="collapse" id="license-menu" data-parent="#basicSidebar" style="background-color:cornflowerblue;color:white;padding-bottom:2px;">
 
@@ -781,6 +823,8 @@
 
 
 
+        <script src="~/Scripts/tls-sidebar.js"></script>
+        <script src="~/Scripts/tls-responsive.js"></script>
         @RenderSection("Scripts", required: false)
 
         <script>
@@ -788,10 +832,62 @@
 
             $("#inputSearch").addClass("myText");
 
-            $("select:not(.form-control)").addClass("classname");
+$("select:not(.form-control)").addClass("classname");
+
+$(document).on("click", "a.menu-toggle", function (e) {
+    e.preventDefault();
+    var target = $($(this).attr("href"));
+    var opening = !target.hasClass("show");
+
+    // close the other sidebar menus, like before
+    $("#basicSidebar ul.collapse").not(target).removeClass("show in").css({ display: "", height: "" });
+    $("#basicSidebar .menu-arrow").removeClass("open");
+
+    if (opening) {
+        target.addClass("show in").css({ display: "", height: "" });
+        $(this).find(".menu-arrow").addClass("open");
+    } else {
+        target.removeClass("show in").css({ display: "", height: "" });
+    }
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    try {
+        var params = new URLSearchParams(window.location.search);
+
+        var forms = document.querySelectorAll("form[method='get'], form[method='GET']");
+        Array.prototype.forEach.call(forms, function (form) {
+            var radios = form.querySelectorAll("input[type='radio']");
+            var groups = {};
+
+            Array.prototype.forEach.call(radios, function (radio) {
+                // restore the choice from the last search, if there was one
+                var chosen = params.get(radio.name);
+                if (chosen !== null) { radio.checked = (radio.value === chosen); }
+
+                (groups[radio.name] = groups[radio.name] || []).push(radio);
+            });
+
+            // make sure every group has one option selected: default to the first
+            Object.keys(groups).forEach(function (name) {
+                var any = groups[name].some(function (r) { return r.checked; });
+                if (!any) { groups[name][0].checked = true; }
+            });
+
+            var box = form.querySelector("input[name='inputSearch']");
+            if (box && !box.value && params.get("inputSearch")) {
+                box.value = params.get("inputSearch");
+            }
+        });
+    } catch (e) { /* never break the page over this */ }
+});
 
         </script>
 
+         <script src="https://js.sentry-cdn.com/b21300e62e4ba18f9443c175002047fe.min.js"
+         crossorigin="anonymous"></script>
+
+<script src="~/Scripts/tls-search.js"></script>
 </body>
 
 </html>

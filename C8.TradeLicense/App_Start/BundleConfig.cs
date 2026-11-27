@@ -29,7 +29,8 @@ namespace C8.TradeLicense
                       "~/Content/jquery.datetimepicker.css",
                       "~/Content/jqx.base.css",
                       "~/Content/PagedList.css",
-                      "~/Content/Validation.css"));
+                      "~/Content/Validation.css",
+                      "~/Content/tls-responsive.css"));
 
             bundles.Add(new StyleBundle("~/Content/themes/base/css").Include(
                 "~/Content/themes/base/jquery.ui.core.css",

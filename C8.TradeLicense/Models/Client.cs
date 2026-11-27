@@ -20,12 +20,10 @@ namespace C8.TradeLicense.Models
       
         public string IdentityOrPassportNumber { get; set; }
 
-        [RegularExpression(@"^[a-zA-Z ]+$", ErrorMessage = "Client Name field should consist of characters only")]
         [Display(Name = "Customer Name")]
         [StringLength(80)]
         public string Name { get; set; }
 
-        [RegularExpression(@"^[a-zA-Z ]+$", ErrorMessage = "Client Surname field should consist of characters only")]
         [Display(Name = "Customer Surname")]
         [StringLength(80)]
         public string Surname { get; set; }
@@ -150,7 +148,7 @@ namespace C8.TradeLicense.Models
         [Display(Name = "Customer Email Address")]
         [StringLength(100)]
         [Required(ErrorMessage = "Email Address is required")]       
-        [EmailAddress(ErrorMessage = "Invalid Email Address")]
+        [RegularExpression(@"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$", ErrorMessage = "Invalid Email Address")]
         public string EmailAddress { get; set; }
 
 

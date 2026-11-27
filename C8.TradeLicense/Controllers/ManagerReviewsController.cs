@@ -89,6 +89,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -117,10 +118,10 @@ namespace C8.TradeLicense.Controllers
                 .FirstOrDefault();
             int metro_CentralSouth = db.Regions.Where(s => s.RegionKey == TLKeys.metro_CentralSouth).Select(s => s.RegionId)
                 .FirstOrDefault();
-            var Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && l.RegionId == Users.Region).OrderBy(l => l.Status.StatusName).ToList();
+            var Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && l.RegionId == Users.Region).ToList();
             if (Users.Region == allregion)
             {
-                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview)).OrderBy(l => l.Status.StatusName).ToList();
+                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview)).ToList();
             }
             else if (Users.Region == metro_CentralSouth)
 
@@ -129,7 +130,7 @@ namespace C8.TradeLicense.Controllers
        .FirstOrDefault();
                 int metro_central = db.Regions.Where(s => s.RegionKey == TLKeys.metro_central).Select(s => s.RegionId)
     .FirstOrDefault();
-                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && (l.RegionId == metro_central || l.RegionId == metro_south)).OrderBy(l => l.Status.StatusName).ToList();
+                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && (l.RegionId == metro_central || l.RegionId == metro_south)).ToList();
             }
             else if (Users.Region == metro_NorthWest)
 
@@ -138,29 +139,29 @@ namespace C8.TradeLicense.Controllers
 .FirstOrDefault();
                 int meto_west = db.Regions.Where(s => s.RegionKey == TLKeys.meto_west).Select(s => s.RegionId)
     .FirstOrDefault();
-                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && (l.RegionId == meto_west || l.RegionId == metro_north)).OrderBy(l => l.Status.StatusName).ToList();
+                Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview || l.StatusId == otherreview) && (l.RegionId == meto_west || l.RegionId == metro_north)).ToList();
             }
             if (selectedSearch != null)
             {
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        Licenses = Licenses.Where(l => (l.Client.Name.ToLower() + " " + l.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
 
-                        Licenses = Licenses.Where(l => l.LicenseNumber == inputSearch).ToList();
+                        Licenses = Licenses.Where(l => l.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
 
                         //licenses = licenses.Where(l => l.LicenseId == 0).ToList();
                         break;
                     case "BusinessName":
                         //Search by business name
-                        Licenses = Licenses.Where(l => l.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => l.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        Licenses = Licenses.Where(l => l.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => l.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -175,12 +176,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = Licenses.Count();
             ViewBag.Licenses = Licenses;
-            return View(Licenses.ToPagedList(pageNumber, pageSize));
+            return View(Licenses.ToSortedlicenses().ToPagedList(pageNumber, pageSize));
         }
 
         [Authorize(Roles = "Department Manager" + "," + "Department Clerk" + "," + "System Admin" + "," + "Licensing Manager" + "," + "Licensing Clerk")]
@@ -205,6 +206,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -229,13 +231,19 @@ namespace C8.TradeLicense.Controllers
                    .FirstOrDefault();
             int allregion = db.Regions.Where(s => s.RegionKey == TLKeys.metro_all).Select(s => s.RegionId)
              .FirstOrDefault();
-            var InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsActive == false).OrderBy(l => l.License.Status.StatusName).ToList();
+            var InspectionRequest = db.InspectionRequests
+                .Include(l => l.Department)
+                .Include(l => l.License.Business)
+                .Include(l => l.License.Region)
+                .Include(l => l.License.Status)
+                .Include(l => l.LicenseType)
+                .Include(l => l.Client).Include(l => l.License).Where(l => l.IsActive == false).ToList();
 
             if ((User.IsInRole("System Admin")))
             {
                 if (department != null)
                 {
-                    InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.License.Status.StatusKey != StatusKeys.PendingLicenseInspection && l.License.Status.StatusKey != StatusKeys.AwaitingManagerResponse && l.IsActive == false && l.IsDeleted == true && l.License.Status.StatusKey != StatusKeys.LicenceApplicationCancelled && l.License.Status.StatusKey != StatusKeys.AppealAbandoned).OrderBy(l => l.License.Status.StatusName).OrderBy(l => l.License.Status.StatusName).ToList();
+                    InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.License.Status.StatusKey != StatusKeys.PendingLicenseInspection && l.License.Status.StatusKey != StatusKeys.AwaitingManagerResponse && l.IsActive == false && l.IsDeleted == true && l.License.Status.StatusKey != StatusKeys.LicenceApplicationCancelled && l.License.Status.StatusKey != StatusKeys.AppealAbandoned).ToList();
 
                 }
             }
@@ -249,7 +257,16 @@ namespace C8.TradeLicense.Controllers
                     {
 
 
-                        var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.License.Status.StatusKey != StatusKeys.PendingLicenseInspection && l.License.Status.StatusKey != StatusKeys.AwaitingManagerResponse && l.IsActive == false && l.IsDeleted == true && l.License.Status.StatusKey != StatusKeys.LicenceApplicationCancelled && l.License.Status.StatusKey != StatusKeys.AppealAbandoned).OrderBy(l => l.License.Status.StatusName).ToList();
+                        var data = db.InspectionRequests
+                            .Where(l => l.DepartmentId == dept.DepartmentId)
+                            .Include(l => l.Department)
+                            .Include(l => l.License.Business)
+                            .Include(l => l.License.Region)
+                            .Include(l => l.License.Status)
+                            .Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License)
+                            .Where(l => l.License.Status.StatusKey != StatusKeys.PendingLicenseInspection && l.License.Status.StatusKey != StatusKeys.AwaitingManagerResponse && l.IsActive == false && l.IsDeleted == true && l.License.Status.StatusKey != StatusKeys.LicenceApplicationCancelled && l.License.Status.StatusKey != StatusKeys.AppealAbandoned)
+.ToList();
+
                         foreach (var item in data)
                         {
                             InspectionRequest.Add(item);
@@ -265,22 +282,22 @@ namespace C8.TradeLicense.Controllers
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        InspectionRequest = InspectionRequest.Where(l => (l.License.Client.Name.ToLower() + " " + l.License.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => (l.License.Client.Name + " " + l.License.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
 
-                        InspectionRequest = InspectionRequest.Where(l => l.License.LicenseNumber == inputSearch).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
 
                         //licenses = licenses.Where(l => l.LicenseId == 0).ToList();
                         break;
                     case "BusinessName":
                         //Search by business name
-                        InspectionRequest = InspectionRequest.Where(l => l.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        InspectionRequest = InspectionRequest.Where(l => l.License.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -295,12 +312,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = InspectionRequest.Count();
             ViewBag.Licenses = InspectionRequest;
-            return View(InspectionRequest.ToPagedList(pageNumber, pageSize));
+            return View(InspectionRequest.InspectionRequests().ToPagedList(pageNumber, pageSize));
         }
         [Authorize(Roles = "Department Manager" + "," + "Department Clerk" + "," + "System Admin" + "," + "Licensing Manager" + "," + "Licensing Clerk" + "," + "Chief Inspector")]
         public ActionResult DepartmentManagerIndex(string currentFilter, string searchCriteria, string selectedSearch, string inputSearch, string Filter_Value, int? page)
@@ -311,6 +328,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -334,12 +352,13 @@ namespace C8.TradeLicense.Controllers
                     .FirstOrDefault();
             int allregion = db.Regions.Where(s => s.RegionKey == TLKeys.metro_all).Select(s => s.RegionId)
              .FirstOrDefault();
-            var InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+            var InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
 
             if ((User.IsInRole("System Admin")))
             {
 
-                InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.Status).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview) || (l.StatusId == pendinginspection)).OrderBy(l => l.License.Status.StatusName).ToList();
+                InspectionRequest = db.InspectionRequests.Include(l => l.Department).Include(l => l.Status).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License)
+                    .Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview) || (l.StatusId == pendinginspection)).ToList();
 
 
             }
@@ -353,7 +372,8 @@ namespace C8.TradeLicense.Controllers
                     {
 
 
-                        var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+                        var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License)
+                            .Where(l => l.IsDeleted == false && l.IsActive == true && (l.StatusId == pendingReview) || (l.StatusId == pendinginspection)).ToList();
                         foreach (var item in data)
                         {
                             InspectionRequest.Add(item);
@@ -365,7 +385,7 @@ namespace C8.TradeLicense.Controllers
             {
                 if (department != null)
                 {
-                    InspectionRequest = db.InspectionRequests.Where(l => l.DepartmentId == department.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+                    InspectionRequest = db.InspectionRequests.Where(l => l.DepartmentId == department.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
                 }
                 else if (Users.Role.Contains("Chief Inspector"))
                 {
@@ -385,7 +405,7 @@ namespace C8.TradeLicense.Controllers
                             {
 
 
-                                var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+                                var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
                                 foreach (var item in data)
                                 {
                                     InspectionRequest.Add(item);
@@ -408,7 +428,7 @@ namespace C8.TradeLicense.Controllers
                             {
 
 
-                                var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+                                var data = db.InspectionRequests.Where(l => l.DepartmentId == dept.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
                                 foreach (var item in data)
                                 {
                                     InspectionRequest.Add(item);
@@ -419,12 +439,36 @@ namespace C8.TradeLicense.Controllers
                     }
                     else
                     {
-                        InspectionRequest = db.InspectionRequests.Where(l => l.DepartmentId == getdepartment.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.License.Status.StatusName).ToList();
+                        InspectionRequest = db.InspectionRequests.Where(l => l.DepartmentId == getdepartment.DepartmentId).Include(l => l.Department).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.Status).Include(l => l.LicenseType).Include(l => l.Client).Include(l => l.License).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
                     }
 
 
                 }
             }
+
+        //Department Managers also see requests already assigned to an inspector (Pending Inspection) so they can reassign them
+        if (User.IsInRole(RoleKeys.DepartmentManager) && !User.IsInRole(RoleKeys.SystemAdmin))
+        {
+            var managerDeptIds = db.DepartmentContacts
+                .Where(d => d.UserId == Users.UserId && d.IsActive == true && d.IsDeleted == false)
+                .Select(d => d.DepartmentId).ToList();
+
+            var assignedRequests = db.InspectionRequests
+                .Include(l => l.Department)
+                .Include(l => l.License.Business)
+                .Include(l => l.License.Region)
+                .Include(l => l.License.Status)
+                .Include(l => l.LicenseType)
+                .Include(l => l.Client)
+                .Include(l => l.License)
+                .Where(l => l.IsDeleted == false && l.IsActive == true
+                    && l.StatusId == pendinginspection
+                    && managerDeptIds.Contains(l.DepartmentId))
+                .OrderBy(l => l.License.Status.StatusName)
+                .ToList();
+
+            InspectionRequest.AddRange(assignedRequests);
+        }
 
             var DepartmentContacts = db.DepartmentContacts.Where(d => d.UserId == Users.UserId && d.IsActive == true && d.IsDeleted == false).Select(s => s.DepartmentContactId).FirstOrDefault();
 
@@ -433,25 +477,27 @@ namespace C8.TradeLicense.Controllers
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        InspectionRequest = InspectionRequest.Where(l => (l.License.Client.Name.ToLower() + " " + l.License.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => (l.License.Client.Name + " " + l.License.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
 
-                        InspectionRequest = InspectionRequest.Where(l => l.License.LicenseNumber == inputSearch).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
 
                         //licenses = licenses.Where(l => l.LicenseId == 0).ToList();
                         break;
                     case "BusinessName":
                         //Search by business name
-                        InspectionRequest = InspectionRequest.Where(l => l.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        InspectionRequest = InspectionRequest.Where(l => l.License.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        InspectionRequest = InspectionRequest.Where(l => l.License.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
+
+            InspectionRequest = InspectionRequest.InspectionRequests().ToList();
 
             ViewBag.StatusId = new SelectList(db.Status.Where(s => s.StatusId == pendingReview).OrderBy(c => c.StatusName), "StatusId", "StatusName");
 
@@ -463,12 +509,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = InspectionRequest.Count();
             ViewBag.Licenses = InspectionRequest;
-            return View(InspectionRequest.ToPagedList(pageNumber, pageSize));
+            return View(InspectionRequest.InspectionRequests().ToPagedList(pageNumber, pageSize));
         }
 
         // GET: ManagerReviews/Details/5
@@ -492,9 +538,13 @@ namespace C8.TradeLicense.Controllers
                 {
                     return HttpNotFound();
                 }
-                ManagerReview managerReview = db.ManagerRevies.Where(l => l.LicenseId == id).OrderByDescending(o => o.ManagerReviewId).FirstOrDefault();
+               ManagerReview managerReview = db.ManagerRevies.Where(l => l.LicenseId == id).OrderByDescending(o => o.ManagerReviewId).FirstOrDefault();
 
-                User UserId = db.Users.Where(u => u.UserId == managerReview.UserId).FirstOrDefault();
+                User UserId = null;
+                if (managerReview != null)
+                {
+                UserId = db.Users.Where(u => u.UserId == managerReview.UserId).FirstOrDefault();
+                }
                 licenseApplicationDetails.UserDetails = UserId;
                 licenseApplicationDetails.LicenseDetails = license;
                 licenseApplicationDetails.BusinessDetails = license.Business;
@@ -504,7 +554,7 @@ namespace C8.TradeLicense.Controllers
                 licenseApplicationDetails.RegionDetails = license.Region;
                 licenseApplicationDetails.ChiefReviews = db.ChiefReview.Where(l => l.LicenseId == license.LicenseId).Include(l => l.User).ToList();
                 licenseApplicationDetails.ManagerReviews = db.ManagerRevies.Where(l => l.LicenseId == license.LicenseId).Include(l => l.User).ToList();
-                licenseApplicationDetails.ManagerReviewDetails = db.ManagerRevies.Where(l => l.LicenseId == license.LicenseId).Include(l => l.User).FirstOrDefault();
+                licenseApplicationDetails.ManagerReviewDetails = db.ManagerRevies.Where(l => l.LicenseId == license.LicenseId).Include(l => l.User).OrderByDescending(o => o.ManagerReviewId).FirstOrDefault();
                 licenseApplicationDetails.InspectionRequests = db.InspectionRequests.Where(l => l.LicenseId == license.LicenseId).Include(i => i.Department).Include(i => i.Status).ToList();
                 licenseApplicationDetails.InspectionResponses = db.InspectionResponse.Where(l => l.LicenseId == id).Include(l => l.InspectionRequest).Include(l => l.InspectionRequest.Department).Include(l => l.InspectionRequest.Status).ToList();
                 licenseApplicationDetails.AdministratorReviews = db.AdministratorReviews.Where(l => l.LicenseId == license.LicenseId).Include(l => l.User).ToList();
@@ -533,11 +583,12 @@ namespace C8.TradeLicense.Controllers
 
                 return View(licenseApplicationDetails);
             }
+
             catch (Exception e)
             {
-                return View(TempData[LicenseApplicationDetails.ErrorKey]);
+                TempData["Error"] = "Could not load the details: " + e.Message;
+                return RedirectToAction("RejectedApplications", "License");
             }
-
         }
         // GET: DepartmentManager/Create
         public ActionResult DepartmentManagerReassign(int? Id, int? DepartmentId)
@@ -870,7 +921,81 @@ FirstOrDefault();
             return View(licenseApplicationDetails);
         }
 
+        // POST: ManagerReviews/DepartmentManagerReject
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Department Manager,Department Clerk,System Admin")]        public ActionResult DepartmentManagerReject(int inspectionRequestId, string reason)
+        {
+            Initialise();
 
+            var request = db.InspectionRequests
+                            .Include(r => r.License.Business)
+                            .FirstOrDefault(r => r.InspectionRequestId == inspectionRequestId && r.IsActive && !r.IsDeleted);
+
+            int awaitingId = db.Status.Where(s => s.StatusKey == StatusKeys.AwaitingManagerResponse)
+                                      .Select(s => s.StatusId).FirstOrDefault();
+
+            if (request == null || request.StatusId != awaitingId)
+            {
+                TempData["Error"] = "This application is no longer awaiting a manager response.";
+                return RedirectToAction("DepartmentManagerIndex");
+            }
+
+            var license = request.License;
+
+            license.StatusId = db.Status.Where(s => s.StatusKey == StatusKeys.ManagerRejected)
+                                        .Select(s => s.StatusId).FirstOrDefault();
+            license.ModifiedDateTime = DateTime.Now;
+
+            request.IsActive = false;
+            request.IsDeleted = true;
+            request.ModifiedDateTime = DateTime.Now;
+            if (Users != null) request.ModifiedByUserId = Users.UserId;
+
+            db.SaveChanges();
+
+            try
+            {
+                var applicationId = core.tb_Applications.FirstOrDefault(a => a.ApplicationKey == "trade_license_application" && a.IsDeleted == false && a.IsActive).ApplicationID;
+                var template = core.tb_EmailTemplates.FirstOrDefault(t => t.ApplicationID == applicationId && t.IsDeleted == false && t.IsActive);
+                var clerks = db.Users.Where(c => c.Role == "Licensing Clerk" && c.Region == license.RegionId).ToList();
+
+                foreach (var clerk in clerks)
+                {
+                    var body = template != null ? template.EmailBody : string.Empty;
+                    body = body.Replace("#NAME#", clerk.FullName);
+                    body = body.Replace("#BODYTEXT#", " <b>An application was rejected by the Department Manager and returned to the clerk.</b><br/><br/> Business Name: " +
+                        license.Business.ProposedTradeName + "<br/> " +
+                        "Reason: " + reason + "<br/> " +
+                        "<br/> Log onto the Trade Licensing application to view further details.<br/> Please do not respond to this email, as it is a system generated email.<br/><br/>");
+
+                    core.tb_EmailQueue.Add(new tb_EmailQueue
+                    {
+                        QueueDateTime = DateTime.Now,
+                        ApplicationId = applicationId,
+                        EmailAccountId = EmailAccountId,
+                        ToList = clerk.EmailAddress,
+                        CcList = null,
+                        BccList = null,
+                        Subject = "eThekwini Trade Licensing - Application Rejected by Department: " + license.LicenseNumber,
+                        Body = body,
+                        IsHtml = true,
+                        FailureCount = 0,
+                        ReferenceId = clerk.UserId.ToString(),
+                        HasAttachments = false
+                    });
+                }
+                core.SaveChanges();
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "Application rejected, but the email to the clerk could not be queued.";
+                return RedirectToAction("DepartmentManagerIndex");
+            }
+
+            TempData["Success"] = "Application rejected and sent back to the clerk.";
+            return RedirectToAction("DepartmentManagerIndex");
+        }
         // GET: ManagerReviews/Create
         [Authorize]
         public ActionResult Create(int? Id)
@@ -995,13 +1120,15 @@ FirstOrDefault();
                 return HttpNotFound("License not found.");
             }
 
-
+            ModelState.Remove("ManagerReviewDetails.DateReviewed");
+            ModelState.Remove("licenseApplicationDetails.ManagerReviewDetails.DateReviewed");
             if (ModelState.IsValid)
             {
 
 
                 managerReview.UserId = Int32.Parse(Userid);
                 managerReview.LicenseId = licenseId;
+                managerReview.DateReviewed = DateTime.Now;
                 managerReview.IsActive = true;
                 managerReview.IsDeleted = false;
                 managerReview.IsLocked = false;
@@ -1242,7 +1369,7 @@ FirstOrDefault();
                     var error = e.InnerException;
                 }
 
-                return RedirectToAction("Index");
+                return RedirectToAction("Details", "License", new { id = licenseId });
             }
 
 

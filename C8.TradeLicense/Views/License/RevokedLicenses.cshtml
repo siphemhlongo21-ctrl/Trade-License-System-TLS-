@@ -102,20 +102,19 @@
                     @Html.DisplayNameFor(model => model.First().Status.StatusName)
                 </th>
                 @*    <th>
-                        @Html.DisplayNameFor(model => model.LicenseIssueDateTime)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
-                    </th>*@
-                <th>Action</th>
+            @Html.DisplayNameFor(model => model.LicenseIssueDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
+        </th>*@
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
             {
-                <tr>
                     @*<td>
-                            @Html.DisplayFor(modelItem => item.LicenseId)
-                        </td>*@
+            @Html.DisplayFor(modelItem => item.LicenseId)
+        </td>*@
                     <td>
                         @Html.DisplayFor(modelItem => item.Region.RegionName)
                     </td>
@@ -150,26 +149,36 @@
                         @Html.DisplayFor(modelItem => item.Status.StatusName)
                     </th>
                     @*   <td>
-                            @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
-                        </td>
-                        <td>
-                            @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
-                        </td>*@
-                    <td>
+            @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
+        </td>*@
+                <td style="vertical-align: middle; text-align: center;">
+                    <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Actions &nbsp;
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+                            <li>
+                                <a href="@Url.Action("Details", "RevokeCancelReviews", new { Id = item.LicenseId })">
+                                    <i class="glyphicon glyphicon-list"></i> View Details
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "RevokedLicenses" })">
+                                    <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
 
-                        <a href="@Url.Action("Details","RevokeCancelReviews", new { Id = item.LicenseId })">
-                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                            <span class="sr-only">Details</span>
-                        </a>
-                        <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId,Screen ="RevokedLicenses" })">
-                            <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                            <span class="sr-only">Documents</span>
-                        </a>
                         @*                        @Html.ActionLink("Edit", "Edit", new { id = item.LicenseId }) |*@
                         @*    @Html.ActionLink("Details", "Details", new { id = item.LicenseId }) |
-                            @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
-                    </td>
-                </tr>
+            @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
+                  
+                
             }
 
         </table>
@@ -179,5 +188,4 @@
             @Html.PagedListPager(Model, page => Url.Action("RevokedLicenses",
      new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
         </div>
-    </div>
 </div>

@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<C8.TradeLicense.Models.LicenseApplicationConditions>
 @using C8.TradeLicense.DataAccessLayer
+@using C8.TradeLicense.Keys
 @using C8.TradeLicense.Models
 @{
     ViewBag.Title = "AddCondition";
@@ -11,6 +12,15 @@
     var License = (License)ViewData["License"];
 
     var db = new TradeLicenseDbContext();
+    var viewOnly = string.Equals(Convert.ToString(Request["viewOnly"]), "true", StringComparison.OrdinalIgnoreCase);
+    var canEdit = !viewOnly && (
+        User.IsInRole(RoleKeys.SystemAdmin) ||
+        User.IsInRole(RoleKeys.LicensingManager) ||
+        User.IsInRole(RoleKeys.LicensingAdministrator) ||
+        User.IsInRole(RoleKeys.LicensingClerk) ||
+        User.IsInRole(RoleKeys.ChiefInspector) ||
+        User.IsInRole(RoleKeys.DepartmentManager));
+    var canManageConditionCatalog = canEdit;
 }
 @*<h2>Create</h2>*@
 
@@ -63,6 +73,8 @@
 
                     @foreach (var item in db.Conditions.Where(l => l.IsActive == true && l.IsDeleted == false))
                     {
+                        var LAcondition = Model.Where(l => l.IsActive == true && l.IsDeleted == false && l.ConditionId == item.ConditionId).ToList();
+                        var isChecked = LAcondition.Count() > 0 ? LAcondition.FirstOrDefault().IsSelected : item.IsLocked;
                         <tr>
                             <td></td>
                             <td>
@@ -70,69 +82,16 @@
                             </td>
                             <td></td>
                             <td>
-                
-                                @if (Model.Where(l => l.IsActive == true && l.IsDeleted == false).Count() > 0)
-                                {
-
-                                    if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator") || User.IsInRole("Licensing Clerk"))
-                                    {
-                                        var LAcondition = Model.Where(l => l.IsActive == true && l.IsDeleted == false && l.ConditionId == item.ConditionId).ToList();
-                                        if (LAcondition.Count() > 0)
-                                        {
                                 <center>
-
-                                    <input id="@item.ConditionName" type="checkbox" checked="@LAcondition.FirstOrDefault().IsSelected" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')" @*id="Check@IsSelected.@item.IsSelected"*@>
-                                </center>
-                                        }
-                                        else
-                                        {
-                                            <center>
-
-                                                <input id="@item.ConditionName" type="checkbox" checked="@item.IsLocked" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')" @*id="Check@IsSelected.@item.IsSelected"*@>
-                                            </center>
-                                        }
-
-
-
+                                    @if (canEdit)
+                                    {
+                                        <input id="@item.ConditionName" type="checkbox" checked="@isChecked" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')">
                                     }
-
                                     else
                                     {
-                                        var LAcondition = Model.Where(l => l.IsActive == true && l.IsDeleted == false && l.ConditionId == item.ConditionId).ToList();
-                                        if (LAcondition.Count() > 0)
-                                        {
-                                            <center>
-
-                                                <input disabled="disabled" id="@item.ConditionName" type="checkbox" checked="@LAcondition.FirstOrDefault().IsSelected" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')" @*id="Check@IsSelected.@item.IsSelected"*@>
-                                            </center>
-                                        }
-                                        else
-                                        {
-                                            <center>
-
-                                                <input disabled="disabled" id="@item.ConditionName" type="checkbox" checked="@item.IsLocked" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')" @*id="Check@IsSelected.@item.IsSelected"*@>
-                                            </center>
-                                        }
-
-
-
+                                        <input disabled="disabled" id="@item.ConditionName" type="checkbox" checked="@isChecked" class="individual">
                                     }
-
-
-
-
-                                }
-                                else
-                                {
-                                    <center>
-
-                                        <input id="@item.ConditionName" type="checkbox" checked="@item.IsLocked" class="individual" onclick="SelectedVal('@item.ConditionName', this,'@License.LicenseId','@item.ConditionId')" @*id="Check@IsSelected.@item.IsSelected"*@>
-                                    </center>
-                                }
-                                
-                                
-
-
+                                </center>
                             </td>
                             <td></td>
                         </tr>
@@ -148,17 +107,17 @@
         <div align="left" class="col-lg-3" style="background-color:white">
             @Html.ActionLink("Back ", "Details", "License", new { id = License.LicenseId }, new { @class = "btn btn-outline-primary" })
         </div>
-        @if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator")|| User.IsInRole("Licensing Clerk"))
+        @if (canEdit)
         {
         <div align="center" class="col-lg-6" style="background-color:white">
-
-
             @Html.ActionLink("Finish ", "Details", "License", new { id = License.LicenseId }, new { @class = "btn btn-outline-success" })
-
         </div>
+            if (canManageConditionCatalog)
+            {
         <div align="right" class="col-lg-3" style="background-color:white">
             @Html.ActionLink("Add new Conditions ", "Index", "Condition", new { Screen = "Condition", Id = License.LicenseId }, new { @class = "btn btn-outline-primary" })
         </div>
+            }
         }
         <br />
         <br />

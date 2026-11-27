@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -19,7 +20,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             var licenses = db.Licenses.Include(l => l.Business).Include(l => l.Client).Include(l => l.CreatedByUser).Include(l => l.LicenseType).Include(l => l.ModifiedByUser).Include(l => l.Status);
-            return View(licenses.Where(c => c.IsDeleted == false && c.IsActive == true).Where(c => c.StatusId == db.Status.Where(s => s.StatusName == "LicenseApproved").Select(s => s.StatusId).FirstOrDefault()).ToList());
+            return View(licenses.Where(c => c.IsDeleted == false && c.IsActive == true).Where(c => c.StatusId == db.Status.Where(s => s.StatusName == "LicenseApproved").Select(s => s.StatusId).FirstOrDefault()).ToList().ToSortedlicenses());
         }
 
         // GET: /LicenseApproval/Details/5
@@ -56,6 +57,7 @@ namespace C8.TradeLicense.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include="LicenseId,LicenseTypeId,ClientId,BusinessId,ApplicationDateTime,LicenseIssueDateTime,NotificationUpdatedDateTime,StatusId,ClientInformationClearance,BusinessInformationClearance,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime")] License license)
         {
+
             if (ModelState.IsValid)
             {
                 db.Licenses.Add(license);

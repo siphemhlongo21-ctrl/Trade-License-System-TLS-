@@ -75,7 +75,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             var revokeCancelReview = db.RevokeCancelReview.Include(r => r.CreatedByUser).Include(r => r.License).Include(r => r.ModifiedByUser).Include(r => r.User);
-            return View(revokeCancelReview.ToList());
+            return View(revokeCancelReview.ToList().RevokeCancelReviews());
         }
 
         // GET: RevokeCancelReviews/Details/5
@@ -173,13 +173,16 @@ namespace C8.TradeLicense.Controllers
             int licenseId = licenseApplicationDetails?.LicenseDetails?.LicenseId ?? 0;
             int userId = licenseApplicationDetails?.UserDetails?.UserId ?? 0;
             RevokeCancelReview revokeCancelReview = licenseApplicationDetails.RevokeCancelReviewDetails;
+           
             if (licenseId != 0 && revokeCancelReview != null)
             {
+                revokeCancelReview.DateReviewed = DateTime.Now;
                 _licenseHelper.AddRevokeCancellReview(licenseId, userId, revokeCancelReview);
                 return RedirectToAction("Index", "ManagerReviews");
             }
             else
             {
+                ModelState.Remove("RevokeCancelReviewDetails.DateReviewed");
                 return View(_licenseHelper.GetRevokeCancelReviewVM(licenseId, Users.UserId, revokeCancelReview));
             }                
         }

@@ -329,3 +329,6 @@ ASALocalRun/
 
 # MFractors (Xamarin productivity tool) working folder 
 .mfractor/
+
+# Generated license QR images. Each file name is a license id.
+C8.TradeLicense/App_Data/license-qr/

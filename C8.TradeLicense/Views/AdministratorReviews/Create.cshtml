@@ -73,6 +73,37 @@
         .error {
             color: tomato;
         }
+
+        /* Steps 1-6 are view-only; only step 7 (Administrator Review) is editable */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea,
+        #step4 input, #step4 select, #step4 textarea,
+        #step5 input, #step5 select, #step5 textarea,
+        #step6 input, #step6 select, #step6 textarea {
+            pointer-events: none;
+            background-color: #eee;
+        }
+
+        /* Business Details (step 2) takes the whole width */
+        #step2 table.info-table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: fixed;
+        }
+
+            #step2 table.info-table td:first-child {
+                width: 25% !important;
+            }
+
+            #step2 table.info-table td:last-child {
+                width: 75% !important;
+            }
+
+            #step2 table.info-table input.form-control {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
     </style>
 </head>
 
@@ -252,16 +283,16 @@
                             <div class="form-group">
                                 @Html.LabelFor(model => model.AdministratorReviewDetails.Comment, htmlAttributes: new { @class = "control-label col-md-2", id = "lblComment" })
                                 <div class="col-md-10">
-                                    @Html.TextAreaFor(model => model.AdministratorReviewDetails.Comment, 8, 45, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.TextAreaFor(model => model.AdministratorReviewDetails.Comment, 8, 45, new { @class = "form-control", style = "width:100%; max-width:100%;" })
                                     @Html.ValidationMessageFor(model => model.AdministratorReviewDetails.Comment, "", new { @class = "text-danger" })
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                @Html.LabelFor(model => model.AdministratorReviewDetails.DateReviewed, htmlAttributes: new { @class = "control-label col-md-2 required-field" })
+                                @Html.LabelFor(model => model.AdministratorReviewDetails.DateReviewed, htmlAttributes: new { @class = "control-label col-md-2" })
                                 <div class="col-md-10">
-                                    @Html.EditorFor(model => model.AdministratorReviewDetails.DateReviewed, new { htmlAttributes = new { @class = "form-control", @id = "DateReviewed", @required = "required" } })
-                                    @Html.ValidationMessageFor(model => model.AdministratorReviewDetails.DateReviewed, "", new { @class = "text-danger" })
+                                    <input type="text" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd HH:mm")" readonly disabled />
+                                   <!--- <small class="text-muted">Set automatically when the review is submitted.</small> -->
                                 </div>
                             </div>
 
@@ -346,7 +377,7 @@
                     const hour = today.getHours();
                     const min = ('0' + today.getMinutes()).slice(-2);
 
-                    return `${year}-${month}-${day} ${hour}:${min}`;
+                    return `${year}-${month}-${day}`;
                 }
             });
 

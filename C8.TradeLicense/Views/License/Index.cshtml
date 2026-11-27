@@ -192,40 +192,56 @@
                                 </td>
 
 
-                                <td>
-                                    @{
-                                        License License = db.Licenses.Find(item.LicenseId);
-                                        var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
-                                        if (License.StatusId == statuspendingInspection)
-                                        {
-                                            <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
-                                                <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                                                <span class="sr-only">Departmentcirculation</span>
-                                            </a>
-                                            if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
-                                            {
-                                                <a onclick="CancelLicense(@item.LicenseId)" style="color:red">
-                                                    <i class="glyphicon glyphicon-remove" title="Delete"></i>
-                                                </a>
-                                                <span class="sr-only">Delete Application</span>
+                                <td class="action-cell">
+                                    <div class="dropdown action-menu">
+                                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            Actions &nbsp;
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right">
+                                            @{
+                                                License License = db.Licenses.Find(item.LicenseId);
+                                                var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
+
+                                                if (License != null && License.StatusId == statuspendingInspection)
+                                                {
+                                                    <li>
+                                                        <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
+                                                            <i class="glyphicon glyphicon-pencil" aria-hidden="true"></i> Edit / Circulation
+                                                        </a>
+                                                    </li>
+
+                                                    if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
+                                                    {
+                                                        <li>
+                                                            <a href="#" onclick="CancelLicense(@item.LicenseId); return false;">
+                                                                <i class="glyphicon glyphicon-remove text-danger" aria-hidden="true"></i> Delete Application
+                                                            </a>
+                                                        </li>
+                                                    }
+                                                }
+
+                                                <li>
+                                                    <a href="@Url.Action("Details", new { id = item.LicenseId, Screen = "PendingLicenses" })">
+                                                        <i class="glyphicon glyphicon-list" aria-hidden="true"></i> View Details
+                                                    </a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "PendingLicenses" })">
+                                                        <i class="glyphicon glyphicon-briefcase" aria-hidden="true"></i> View Documents
+                                                    </a>
+                                                </li>
+
+                                                var enabled = db.ViewSettings.Where(l => l.ItemKey == ViewSettingsKeys.Cancelbutton && l.IsDeleted == false).FirstOrDefault();
+                                                if (enabled != null && enabled.IsActive == true)
+                                                {
+                                                    <li>
+                                                        @Html.ActionLink(" Cancel", "RevokeLicence", new { id = item.LicenseId }, new { @class = "text-danger" })
+                                                    </li>
+                                                }
                                             }
-                                        }
-                                        <a href="@Url.Action("Details", new { id = item.LicenseId , Screen ="PendingLicenses"})">
-                                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                                            <span class="sr-only">Details</span>
-                                        </a>
-                                        <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId , Screen ="PendingLicenses"})">
-                                            <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                            <span class="sr-only">Documents</span>
-                                        </a>
-
-
-                                        var enabled = db.ViewSettings.Where(l => l.ItemKey == ViewSettingsKeys.Cancelbutton && l.IsDeleted == false).FirstOrDefault();
-                                        if (enabled.IsActive == true)
-                                        {
-                                            @Html.ActionLink(" Cancel", "RevokeLicence", new { id = item.LicenseId })
-                                        }
-                                    }
+                                        </ul>
+                                    </div>
                                 </td>
 
                             </tr>
@@ -238,7 +254,7 @@
 
                         Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
                         @Html.PagedListPager(Model, page => Url.Action("Index",
-     new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+                        new { Page_No = page, SearchCriteria = Request.QueryString["SearchCriteria"], Filter_Value = ViewBag.FilterValue }))
 
                     </div>
                 }

@@ -7,6 +7,7 @@ using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using C8.TradeLicense.DataAccessLayer;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using PagedList;
 
@@ -22,6 +23,7 @@ namespace C8.TradeLicense.Controllers
         {
             List<Audit> searchResults = null;
             var audit = db.Audit.ToList();
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 ViewBag.inputSearch = inputSearch;
@@ -43,7 +45,7 @@ namespace C8.TradeLicense.Controllers
             }
             int pageSize = 10;
             int pageNumber = (page ?? 1);
-            return View(searchResults.Count > 0 ? searchResults.ToPagedList(pageNumber, pageSize) : audit.ToPagedList(pageNumber, pageSize));
+            return View(searchResults.Count > 0 ? searchResults.ToSortedAudits().ToPagedList(pageNumber, pageSize) : audit.ToSortedAudits().ToPagedList(pageNumber, pageSize));
         }
 
         // GET: Audits/Details/5

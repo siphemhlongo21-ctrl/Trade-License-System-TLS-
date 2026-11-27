@@ -103,12 +103,12 @@
                                 @Html.DisplayNameFor(model => model.First().Status.StatusName)
                             </th>
                             @*    <th>
-                                    @Html.DisplayNameFor(model => model.LicenseIssueDateTime)
-                                </th>
-                                <th>
-                                    @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
-                                </th>*@
-                            <th> Action</th>
+                @Html.DisplayNameFor(model => model.LicenseIssueDateTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
+            </th>*@
+                            <th style="text-align: center;">Actions</th>
                         </tr>
 
                         @foreach (var item in Model)
@@ -130,34 +130,43 @@
                                     @Html.DisplayFor(modelItem => item.LicenseType.LicenseTypeName)
                                 </td>
 
-                                <th>
-                                    @Html.DisplayFor(modelItem => item.Status.StatusName)
-                                </th>
-                           
-
-
                                 <td>
-                                    @{
-                                        License Licenses = db.Licenses.Find(item.LicenseId);
-                                        var statuspendingInspection = db.Status.Where(s => s.StatusKey == "AwaitingChiefReview").Select(s => s.StatusId).FirstOrDefault();
-                                        if (Licenses.StatusId == statuspendingInspection)
-                                        {
-                                            <a href="@Url.Action("Create", new { Id = item.LicenseId })">
-                                                <i class="glyphicon glyphicon-plus" title="Add"></i>
-                                                <span class="sr-only">add</span>
-                                            </a>
-
-                                        }
-                                        <a href="@Url.Action("LicenseDocUploads","License", new { licenseId = item.LicenseId , Screen ="ChiefReview"})">
-                                            <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                            <span class="sr-only">Documents</span>
-                                        </a>
-
-                                    }
+                                    @Html.DisplayFor(modelItem => item.Status.StatusName)
                                 </td>
 
+                                <td style="vertical-align: middle; text-align: center;">
+                                    <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            Actions 
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right">
+
+                                            @{
+                                                License Licenses = db.Licenses.Find(item.LicenseId);
+
+                                                var statuspendingInspection = db.Status.Where(s => s.StatusKey == "AwaitingChiefReview").Select(s => s.StatusId).FirstOrDefault();
+
+                                                if (Licenses != null && Licenses.StatusId == statuspendingInspection)
+                                                {
+                                                    <li>
+                                                        <a href="@Url.Action("Create", new { Id = item.LicenseId })">
+                                                            <i class="glyphicon glyphicon-plus"></i> Action / Add
+                                                        </a>
+                                                    </li>
+                                                }
+                                            }
+
+                                            <li>
+                                                <a href="@Url.Action("LicenseDocUploads", "License", new { licenseId = item.LicenseId, Screen = "ChiefReview" })">
+                                                    <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                                </a>
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </td>
                             </tr>
-                                        }
+                        }
 
                     </table>
 

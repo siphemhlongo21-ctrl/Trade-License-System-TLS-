@@ -11,6 +11,7 @@ using C8.TradeLicense.DataAccessLayer;
 using Microsoft.AspNet.Identity;
 using PagedList;
 using Rotativa;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Keys;
 
 namespace C8.TradeLicense.Controllers
@@ -76,6 +77,7 @@ namespace C8.TradeLicense.Controllers
                 Initialise();
                 //TG20150309a.
                 //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -116,17 +118,17 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "ClientName":
                             //Search by client name
-                            inspectionrequests = inspectionrequests.Where(l => (l.Client.Name.ToLower() + " " + l.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            inspectionrequests = inspectionrequests.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "ReferenceNo":
                             //Search by reference number
                        
-                                inspectionrequests = inspectionrequests.Where(l => l.License.LicenseNumber == inputSearch).ToList();
+                                inspectionrequests = inspectionrequests.Where(l => l.License.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
                                           
                             break;
                         case "BusinessName":
                             //Search by business name
-                            inspectionrequests = inspectionrequests.Where(l => l.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            inspectionrequests = inspectionrequests.Where(l => l.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         default:
                             inspectionrequests = inspectionrequests.ToList();
@@ -141,9 +143,9 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 int pageNumber = page ?? 1;
-                int pageSize = 5;
+                int pageSize = 10;
                 ViewBag.InspectionRequestCount = inspectionrequests.Count;
-                return View(inspectionrequests.ToPagedList(pageNumber, pageSize));
+                return View(inspectionrequests.InspectionRequests().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {

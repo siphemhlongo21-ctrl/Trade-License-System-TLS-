@@ -33,6 +33,8 @@
     Status licenseNotRenewed = db.Status.Find(statusNotRenewed);
     Status licenseExpired = db.Status.Find(statusLicenseExpired);
     Status terminatedLicenseApplications = db.Status.Find(terminatedLicense);
+    var rejectedKeys = new[] { StatusKeys.ChiefRejected, StatusKeys.ManagerRejected, StatusKeys.AdministratorRejected };
+    bool isRejected = db.Status.Any(s => s.StatusId == License.StatusId && rejectedKeys.Contains(s.StatusKey));
 }
 <!doctype html>
 <html lang="en">
@@ -80,6 +82,67 @@
            .error {
         color: tomato;
     }
+
+        .license-action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+            clear: both;
+            margin-bottom: 16px;
+        }
+
+        .license-action-bar .btn {
+            margin: 0 12px 12px 0;
+            white-space: nowrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .license-step-nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            clear: both;
+            margin-top: 8px;
+        }
+
+        .license-step-nav .btn {
+            margin-left: 12px;
+        }
+
+        .error {
+            color: tomato;
+        }
+
+        /* Details page is view-only */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea {
+            pointer-events: none;
+            background-color: #eee;
+        }
+
+        /* wider Licence Details (step 3) */
+        #step3 table,
+        #step3 .info-table {
+            width: 80%;
+            max-width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+            #step3 .info-table td,
+            #step3 .info-table th {
+                white-space: normal;
+                word-break: break-word;
+            }
+
+        #step3 .form-control {
+            width: 100%;
+        }
+
     </style>
 </head>
 
@@ -89,9 +152,14 @@
 <br />
 
 <br />
+<div class="panel-heading">
+    <h2 align="center" style="font-size:30px; margin-top:20px;">License Details</h2>
+</div>
 <body class="disable_transitions sidebar_main_open sidebar_main_swipe">
     <div class="alert alert-danger" hidden="hidden" id="Erroralert">
         <a class="close" data-dismiss="alert">×</a>
+
+        
 
         <strong><p id="error2">error</p></strong>
     </div>
@@ -102,7 +170,7 @@
     </div>
     <div>
         @if (TempData["Success"] != null)
-            {
+        {
             <div class="alert alert-success">
                 <span class="glyphicon glyphicon-ok-circle" aria-hidden="true"></span>
                 <span class="sr-only">Success: </span>
@@ -112,7 +180,7 @@
     </div>
     <div>
         @if (TempData["Error"] != null)
-            {
+        {
             <div class="alert alert-danger" role="alert">
                 <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
                 <span class="sr-only">Error: </span>
@@ -122,7 +190,7 @@
     </div>
     <div>
         @if (TempData["Info"] != null)
-            {
+        {
             <div class="alert alert-info">
                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
                 <span class="sr-only">Info: </span>
@@ -151,49 +219,49 @@
                     <br />
                     <br />
                     <br />
-                    @Html.Partial("~/Views/Shared/_ClientPartial.cshtml",client)
+                    @Html.Partial("~/Views/Shared/_ClientPartial.cshtml", client, new ViewDataDictionary { { "ReadOnly", true } })
                     <br>
                     <br>
                     <br>
                     <br>
                     @if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator") || User.IsInRole("Licensing Clerk"))
                     {
-                    if (License.StatusId == approvedLicense.StatusId)
-                    {
-
-
-                        if (db.LicenseApplicationConditions.Where(l => l.LicenseId == License.LicenseId && l.IsActive == true && l.IsDeleted == false).Count() > 0)
+                        if (License.StatusId == approvedLicense.StatusId)
                         {
 
-                            if (documentsList.Any())
+
+                            if (db.LicenseApplicationConditions.Where(l => l.LicenseId == License.LicenseId && l.IsActive == true && l.IsDeleted == false).Count() > 0)
                             {
-                                <legend align="center"> License Document </legend>
-                                <table class="table-bordered">
-                                    <tr>
-                                        <th>Document Type</th>
-                                        <th>FileName</th>
-                                    
-                                        <th>Created Date</th>
-                                    </tr>
-                                    @foreach (var item in documentsList)
-                                    {
+
+                                if (documentsList.Any())
+                                {
+                                    <legend align="center"> License Document </legend>
+                                    <table class="table-bordered">
                                         <tr>
-                                            <td style="padding-right: 10px">@item.Document.DocumentName </td>
-                                               <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
+                                            <th>Document Type</th>
+                                            <th>FileName</th>
 
-
-
-
-                                            <td style="padding-right: 10px">@item.Uploadeddate</td>>
+                                            <th>Created Date</th>
                                         </tr>
+                                        @foreach (var item in documentsList)
+                                        {
+                                            <tr>
+                                                <td style="padding-right: 10px">@item.Document.DocumentName </td>
+                                                <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
 
-                                    }
-                                </table>
-                            }
 
 
-                            <br />
-                            <br />
+
+                                                <td style="padding-right: 10px">@item.Uploadeddate</td>>
+                                            </tr>
+
+                                        }
+                                    </table>
+                                }
+
+
+                                <br />
+                                <br />
                             }
                         }
 
@@ -204,7 +272,7 @@
                     <br />
                     <br />
                     <br />
-                    @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml",business)
+                    @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml", business, new ViewDataDictionary { { "ReadOnly", true } })
                     <br />
                     <br />
                     <br />
@@ -214,20 +282,20 @@
                     <br />
                     <br />
                     <br />
-                    @Html.Partial("~/Views/Shared/_LicencePartial.cshtml",license)
+                    @Html.Partial("~/Views/Shared/_LicencePartial.cshtml", license, new ViewDataDictionary { { "ReadOnly", true } })
                     <br />
                     <br />
                     <br />
                     <br />
                 </div>
-        
-               
+
+
 
             </div>
 
             <div class="step-footer">
 
-                <div class="col-lg-3" align="left">
+                <div class="col-lg-6 tls-actions" align="left">
                     @{
                         /*TG20141126 - Enables the edit button when status != LicenseRevoked*/
 
@@ -246,10 +314,10 @@
                             @Html.ActionLink("Back to List", "Index", null, null, new { @class = "btn btn-outline-primary" })
                         }
                         @*if (User.IsInRole("Licensing Manager"))
-            {
+                            {
 
-                @Html.ActionLink("Back to List", actionName: "LicensePendingResponses", controllerName: "InspectionResponse")
-            }*@
+                                @Html.ActionLink("Back to List", actionName: "LicensePendingResponses", controllerName: "InspectionResponse")
+                            }*@
                         else if (License.StatusId == terminatedLicenseApplications.StatusId)
                         {
                             @Html.ActionLink("Back to List", "TerminatedLicenses", null, new { @class = "btn btn-outline-primary" })
@@ -267,26 +335,30 @@
                         else if (License.StatusId == pendingInspection.StatusId)
                         {
                             @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-outline-primary" })
-                    }
-                    if (License.StatusId == approvedLicense.StatusId)
-                    {
-                        if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator") || User.IsInRole("Licensing Clerk"))
+                        }
+                        if (License.StatusId == approvedLicense.StatusId)
                         {
-                            <a class="btn btn-outline-primary" href="@Url.Action("Create", "LicenseApplicationConditions", new { id = Model.LicenseDetails.LicenseId })">
-                                <i style="color:cornflowerblue" class="glyphicon glyphicon-list" title="Add Conditions to Licence"> </i> Add Conditions
-                                <span class="sr-only">Add Conditions</span>
-                            </a>
+                            if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator") || User.IsInRole("Licensing Clerk"))
+                            {
+                                <a class="btn btn-outline-primary" href="@Url.Action("Create", "LicenseApplicationConditions", new { id = Model.LicenseDetails.LicenseId })">
+                                    <i style="color:cornflowerblue" class="glyphicon glyphicon-list" title="Add Conditions to Licence"> </i> Add Conditions
+                                    <span class="sr-only">Add Conditions</span>
+                                </a>
                                 if (db.LicenseApplicationConditions.Where(l => l.LicenseId == License.LicenseId && l.IsActive == true && l.IsDeleted == false).Count() > 0)
                                 {
 
-                            <a class="btn btn-outline-primary" href="@Url.Action("Uploadlicense", "License", new { Id = Model.LicenseDetails.LicenseId })">
-                                <i style="color:cornflowerblue" class="glyphicon glyphicon-upload" title="Upload license"> </i> Upload license
-                                <span class="sr-only">Upload license</span>
-                            </a>
-                                <a class="btn btn-outline-success" href="@Url.Action("GeneratePDF", new { id = Model.LicenseDetails.LicenseId })" onclick="window.open(this.href, 'windowName', 'width=1000, height=700, left=24, top=24, scrollbars, resizable'); return false;">
-                                    <i style="color:green" class="glyphicon glyphicon-print" title="Print Licence"> </i> Print Licence
-                                    <span class="sr-only">Print</span>
-                                </a>
+                                    <a class="btn btn-outline-primary" href="@Url.Action("Uploadlicense", "License", new { Id = Model.LicenseDetails.LicenseId })">
+                                        <i style="color:cornflowerblue" class="glyphicon glyphicon-upload" title="Upload license"> </i> Upload license
+                                        <span class="sr-only">Upload license</span>
+                                    </a>
+                                    <a class="btn btn-outline-success" href="@Url.Action("GeneratePDF", new { id = Model.LicenseDetails.LicenseId })" onclick="window.open(this.href, 'windowName', 'width=1000, height=700, left=24, top=24, scrollbars, resizable'); return false;">
+                                        <i style="color:green" class="glyphicon glyphicon-print" title="Print Licence"> </i> Print Licence
+                                        <span class="sr-only">Print</span>
+                                    </a>
+                                    <a class="btn btn-outline-primary" href="@Url.Action("UploadDocuments", "License", new { Id = Model.LicenseDetails.LicenseId })">
+                                        <i style="color:cornflowerblue" class="glyphicon glyphicon-upload" title="Upload Documents"> </i> Upload Documents
+                                        <span class="sr-only">Upload Documents</span>
+                                    </a>
 
 
 
@@ -294,11 +366,27 @@
                             }
                             else
                             {
-                                <a class="btn btn-outline-primary" href="@Url.Action("Create", "LicenseApplicationConditions", new { id = Model.LicenseDetails.LicenseId })">
-                                    <i style="color:cornflowerblue" class="glyphicon glyphicon-list" title="Add Conditions to Licence"> </i> View Conditions
+                                <a class="btn btn-outline-primary" href="@Url.Action("Create", "LicenseApplicationConditions", new { id = Model.LicenseDetails.LicenseId, viewOnly = true })">
+                                    <i style="color:cornflowerblue" class="glyphicon glyphicon-list" title="View Conditions"> </i> View Conditions
                                     <span class="sr-only">View Conditions</span>
                                 </a>
+                                if (User.IsInRole(RoleKeys.ChiefInspector) || User.IsInRole(RoleKeys.DepartmentManager))
+                                {
+                                    <a class="btn btn-outline-primary" href="@Url.Action("Create", "LicenseApplicationConditions", new { id = Model.LicenseDetails.LicenseId })">
+                                        <i style="color:cornflowerblue" class="glyphicon glyphicon-list" title="Add Conditions to Licence"> </i> Add Conditions
+                                        <span class="sr-only">Add Conditions</span>
+                                    </a>
+                                }
                             }
+                            if (User.IsInRole("Department Clerk")
+                                  && db.LicenseApplicationConditions.Where(l => l.LicenseId == License.LicenseId && l.IsActive == true && l.IsDeleted == false).Count() > 0)
+                            {
+                                <a class="btn btn-outline-success" href="@Url.Action("GeneratePDF", new { id = Model.LicenseDetails.LicenseId })" onclick="window.open(this.href, 'windowName', 'width=1000, height=700, left=24, top=24, scrollbars, resizable'); return false;">
+                                    <i style="color:green" class="glyphicon glyphicon-print" title="Print Licence"> </i> Print Licence
+                                    <span class="sr-only">Print</span>
+                                </a>
+                            }
+
 
 
                         }
@@ -328,7 +416,7 @@
                 </div>
 
 
-                <div align="center" class="col-lg-6">
+                <div class="license-step-nav">
                     <button data-direction="prev" class="btn btn-outline-primary">Previous</button>
                     <button data-direction="next" class="btn btn-outline-primary">Next</button>
                     @*<button data-direction="finish" class="btn btn-outline-success">Finish</button>*@
@@ -349,12 +437,12 @@
             </div>
 
         </div>
-      
+
     </div>
-  
-            
-        
-    
+
+
+
+
     <script src="~/Scripts/datepicker/bootstrap-datepicker.js"></script>
     <link href="~/Scripts/datepicker/datepicker3.css" rel="stylesheet" />
     <script src="~/Scripts/jquery-steps.js"></script>
@@ -363,10 +451,25 @@
     onFinish: function () { document.getElementById("Createbtn").click(); }
     });
 
+        // Details page is view-only
+        $('#step1, #step2, #step3').find('input[type=text], input[type=email], input[type=number], input[type=tel], textarea')
+            .prop('readonly', true).css('background-color', '#eee');
+
+        $('#step1, #step2, #step3').find('select, input[type=checkbox], input[type=radio]')
+            .css({ 'pointer-events': 'none', 'background-color': '#eee' })
+            .attr('tabindex', -1);
+
+       // fallback: if no Back to List button was drawn for this status, add one
+if ($('.step-footer a:contains("Back to List")').length === 0) {
+    var backUrl = '@(isRejected ? Url.Action("RejectedApplications", "License") : "javascript:history.back()")';
+    $('.step-footer .col-lg-6').first().prepend(
+        '<a class="btn btn-outline-primary" href="' + backUrl + '">Back to List</a> ');
+}
+
     function Renew(Id) {
         debugger;
         initLoadHoldOn("..Please Wait");
-      
+
 
         var licenseId = Id;
 
@@ -381,12 +484,12 @@
     success: function (result) {
         if (result != "Error" ) {
             document.getElementById("Erroralert").hidden = true;
-           
+
             document.getElementById("successalert").hidden = false;
             document.getElementById("success2").innerHTML = "License Renewed";
             HoldOn.close();
-       
-            window.open("/License/GeneratePDF?id=" + @Model.LicenseDetails.LicenseId, 'windowName', 'width=1000, height=700, left=24, top=24, scrollbars, resizable');
+
+           window.open("/License/GeneratePDF?id=" + @Model.LicenseDetails.LicenseId, 'windowName', 'width=1000, height=700, left=24, top=24, scrollbars, resizable');
 
 
         }
@@ -396,14 +499,14 @@
             document.getElementById("error2").innerHTML = "Please try again";
             HoldOn.close();
 
-           
+
         }
     },
     error: function (xhr, textStatus, error) {
         document.getElementById("Erroralert").hidden = false;
         document.getElementById("error2").innerHTML = error;
         HoldOn.close();
-       
+
     },
 })
     };

@@ -64,8 +64,17 @@
 
     <div class="alert alert-info">
         <h4 style="font-family:Arial;color:white" align="center">Track an Application by Selecting a search option below.</h4>
-        @Html.RadioButton("selectedSearch", "Department")&nbsp;Department
-        @Html.RadioButton("selectedSearch", "ReferenceNo")&nbsp;License Number
+        @{
+            string selectedSearch = ViewBag.selecetedSearch as string;
+        }
+
+        @Html.RadioButton("selectedSearch", "Department",
+            string.IsNullOrEmpty(selectedSearch) || selectedSearch == "Department")
+        &nbsp;Department
+
+        @Html.RadioButton("selectedSearch", "ReferenceNo",
+            selectedSearch == "ReferenceNo")
+        &nbsp;License Number
 
         @Html.TextBox("inputSearch", ViewBag.CurrentFilter as string, new { @class = "myText" })
         <input type="submit" value="Search" class="btn btn-outline-info" id="btnSearch" />

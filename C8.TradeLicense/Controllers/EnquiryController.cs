@@ -7,6 +7,7 @@ using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using PagedList;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using Microsoft.AspNet.Identity;
 using C8.TradeLicense.DataAccessLayer;
@@ -36,6 +37,7 @@ namespace C8.TradeLicense.Controllers
         {
             try
             {
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -64,11 +66,11 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "ClientName":
                             //Search by client name
-                            enquiries = enquiries.Where(i => (i.ClientName.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            enquiries = enquiries.Where(i => (i.ClientName.ToLower()).ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "BusinessName":
                             //Search by business name
-                            enquiries = enquiries.Where(i => i.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            enquiries = enquiries.Where(i => i.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         default:
                             enquiries = enquiries.ToList();
@@ -83,12 +85,12 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 int pageNumber = page ?? 1;
-                int pageSize = 5;
+                int pageSize = 10;
                 ViewBag.CurrentFilter = inputSearch;
                 ViewBag.selecetedSearch = selectedSearch;
                 ViewBag.EnquiriesCount = enquiries.Count;
                 //ViewBag.DepartmentId = department.DepartmentId;
-                return View(enquiries.ToPagedList(pageNumber,pageSize));
+                return View(enquiries.ToSortedEnquiries().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {

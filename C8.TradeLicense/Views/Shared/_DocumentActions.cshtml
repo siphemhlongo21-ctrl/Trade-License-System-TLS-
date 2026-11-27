@@ -1,0 +1,106 @@
+﻿@model IEnumerable<C8.TradeLicense.Models.FileUpload>
+
+<script type="text/javascript">
+    var replaceDocumentId = null;
+    var replaceRow = null;
+
+    function ReplaceDocument(element) {
+        replaceDocumentId = $(element).attr("data-id");
+        replaceRow = $(element).closest("tr");
+        $("#docReplaceInput").val("");
+        $("#docReplaceInput").click();
+    }
+
+  $(document).on("change", "#docReplaceInput", function () {
+    if (this.files.length == 0 || replaceDocumentId == null) {
+        return;
+    }
+    var formData = new FormData();
+    formData.append("id", replaceDocumentId);
+    formData.append("file", this.files[0]);
+    formData.append("__RequestVerificationToken", $("input[name='__RequestVerificationToken']").first().val());
+
+    initLoadHoldOn("Replacing document..Please Wait");
+
+    $.ajax({
+        url: '@Url.Action("ReplaceUploaded", "Document")',
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (result) {
+            HoldOn.close();
+            if (result.success) {
+                var base = $("#docTable").attr("data-download");
+                var link = replaceRow.find("a.doc-file-link");
+                link.attr("href", base + result.filePath);
+                link.text(result.fileName);
+                replaceRow.find("td.doc-date").text(result.uploadedDate);
+                setTimeout(function () { showDocMessage("Success", "Document replaced.", false); }, 300);
+            }
+            else {
+                setTimeout(function () { showDocMessage("Could not replace", result.message, true); }, 300);
+            }
+        },
+        error: function () {
+            HoldOn.close();
+            setTimeout(function () { showDocMessage("Error", "Could not replace the document. Please try again.", true); }, 300);
+        }
+    });
+  });
+
+function showDocMessage(title, message, isError) {
+    if (typeof $.fn.modal !== "function") {
+        alert(message);   // fallback if the Bootstrap modal plugin isn't available
+        return;
+    }
+
+    if ($("#docMessageModal").length == 0) {
+        $("body").append(
+            '<div class="modal fade" id="docMessageModal" tabindex="-1" role="dialog">' +
+            '  <div class="modal-dialog modal-sm" role="document">' +
+            '    <div class="modal-content">' +
+            '      <div class="modal-header" style="text-align:center;">' +
+            '        <h4 class="modal-title" id="docMessageTitle"></h4>' +
+            '      </div>' +
+            '      <div class="modal-body" style="text-align:center;" id="docMessageBody"></div>' +
+            '      <div class="modal-footer" style="text-align:center;">' +
+            '        <button type="button" class="btn btn-primary" data-dismiss="modal">OK</button>' +
+            '      </div>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>');
+    }
+
+    $("#docMessageTitle").text(title).css("color", isError ? "#a94442" : "#3c763d");
+    $("#docMessageBody").text(message);
+    $("#docMessageModal").modal("show");
+}
+</script>
+
+<input type="file" id="docReplaceInput" style="display:none" accept=".bmp,.gif,.png,.jpg,.jpeg,.doc,.xls,.pdf,.docx,.xlsx,.txt" />
+
+<table class="table-bordered" id="docTable" data-download="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload">
+    <tr>
+        <th>Document Type</th>
+        <th>FileName</th>
+        <th>Created Date</th>
+        <th>Comments</th>
+        <th>Action</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td style="padding-right: 10px">@item.Document.DocumentName </td>
+            <td style="padding-right: 10px"><a class="doc-file-link" target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
+            <td style="padding-right: 10px" class="doc-date">@item.Uploadeddate</td>
+            <td style="padding-right: 10px">@item.Comments</td>
+            <td style="padding-right: 10px">
+                <a href="#" data-id="@item.FileUploadId" onclick="ReplaceDocument(this); return false;" title="Replace this document">
+                    <i class="glyphicon glyphicon-refresh"></i>
+                    <span>Replace</span>
+                </a>
+            </td>
+        </tr>
+    }
+</table>

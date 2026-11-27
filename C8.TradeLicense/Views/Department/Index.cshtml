@@ -3,7 +3,19 @@
 @{
     ViewBag.Title = "Index";
 }
+<style>
+    .dropdown-menu > li > a.action-link:hover,
+    .dropdown-menu > li > a.action-link:focus {
+        background-color: #ff5540;
+        color: white !important;
+        text-decoration: none;
+    }
 
+        .dropdown-menu > li > a.action-link:hover i,
+        .dropdown-menu > li > a.action-link:focus i {
+            color: white !important;
+        }
+</style>
 <script type="text/javascript">
 
     $(function () {
@@ -75,7 +87,7 @@
                 <th>
                     @Html.DisplayNameFor(model => model.FirstOrDefault().RegionId)
                 </th>
-                <th></th>
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
@@ -96,14 +108,38 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.Region.RegionName)
                     </td>
-                    <td>
-                        @Html.ActionLink("Edit", "Edit", new { id = item.DepartmentId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Details", "Details", new { id = item.DepartmentId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Delete", "Delete", new { id = item.DepartmentId }, new { @class = "btn btn-outline-warning" })
-                    </td>
-                    @* Department Id is sent to Department Contact create view *@
-                    <td>
-                        @Html.ActionLink(linkText: "Add Contact", actionName: "Create", controllerName: "DepartmentContact", routeValues: new { id = item.DepartmentId }, htmlAttributes: null)
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+
+                                <li>
+                                    <a href="@Url.Action("Edit", new { id = item.DepartmentId })" class="action-link">
+                                        <i class="glyphicon glyphicon-pencil"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.DepartmentId })" class="action-link">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="@Url.Action("Create", "DepartmentContact", new { id = item.DepartmentId })" class="action-link">
+                                        <i class="glyphicon glyphicon-plus"></i> Add Contact
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="@Url.Action("Delete", new { id = item.DepartmentId })" class="action-link">
+                                        <i class="glyphicon glyphicon-trash"></i> Delete
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }

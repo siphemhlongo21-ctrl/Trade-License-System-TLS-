@@ -8,7 +8,7 @@
 
         $('#btnSearch').click(function () {
             var inp = $("#inputSearch").val();
-            var criteria = $("input[name=listMigratedLicensesVM.SelectedSearch]:checked").val();
+            var criteria = $("input[name='listMigratedLicensesVM.SelectedSearch']:checked").val();
             $(document).trigger("clear-alert-id.errormsg");
 
             if (criteria == null) {
@@ -27,7 +27,7 @@
             if (!$('#inputSearch').val()) {
                 e.preventDefault(); // Prevents Form POST when textbox is empty
             } else
-                if ($("input[name=listMigratedLicensesVM.SelectedSearch]:checked").val() == null) {
+                if ($("input[name='listMigratedLicensesVM.SelectedSearch']:checked").val() == null) {
                     e.preventDefault(); // Prevents Form POST when search criteria is not selected
                 }
         });

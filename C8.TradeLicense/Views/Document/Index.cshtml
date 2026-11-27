@@ -5,7 +5,19 @@
 }
 
 @*<h2>Index</h2>*@
+<style>
+    .dropdown-menu > li > a.action-link:hover,
+    .dropdown-menu > li > a.action-link:focus {
+        background-color: #ff5540;
+        color: white !important;
+        text-decoration: none;
+    }
 
+        .dropdown-menu > li > a.action-link:hover i,
+        .dropdown-menu > li > a.action-link:focus i {
+            color: white !important;
+        }
+</style>
 <p>
     @Html.ActionLink("Add Document", "Create",null, new { @class = "btn btn-outline-warning" })
 </p>
@@ -26,7 +38,7 @@
                 <th>
                     @Html.DisplayNameFor(model => model.DocumentDescription)
                 </th>
-                <th></th>
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
@@ -42,10 +54,30 @@
                     <td style="width: 250px">
                         @Html.DisplayFor(modelItem => item.DocumentDescription)
                     </td>
-                    <td style="width: 250px">
-                        @Html.ActionLink("Edit", "Edit", new { id = item.DocumentId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Details", "Details", new { id = item.DocumentId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Delete", "Delete", new { id = item.DocumentId }, new { @class = "btn btn-outline-warning" })
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                <li>
+                                    <a href="@Url.Action("Edit", new { id = item.DocumentId })">
+                                        <i class="glyphicon glyphicon-pencil"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.DocumentId })">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Delete", new { id = item.DocumentId })">
+                                        <i class="glyphicon glyphicon-trash"></i> Delete
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }

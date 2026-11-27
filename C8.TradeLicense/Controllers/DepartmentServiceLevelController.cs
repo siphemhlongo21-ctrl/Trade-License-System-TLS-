@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -34,7 +35,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             var departmentservicelevelagreements = db.DepartmentServiceLevelAgreements.Include(d => d.CreatedByUser).Include(d => d.Department).Include(d => d.ModifiedByUser).Include(d => d.ServiceLevelAgreement);
-            return View(departmentservicelevelagreements.ToList());
+            return View(departmentservicelevelagreements.ToList().ToSortedDepartmentServiceLevels());
         }
 
         // GET: /DepartmentServiceLevel/Details/5

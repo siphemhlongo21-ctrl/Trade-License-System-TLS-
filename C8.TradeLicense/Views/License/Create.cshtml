@@ -82,6 +82,56 @@
         .error {
             color: tomato;
         }
+
+        /* wider Licence Details dropdowns */
+        dl.dl-horizontal dd > .col-md-5,
+        dl.dl-horizontal dd > .col-md-3 {
+            width: 70% !important;
+            max-width: 70% !important;
+            flex: 0 0 70% !important;
+        }
+        /* steps 1-3 are view-only on Create License */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea,
+        #step3 button, #step3 .btn {
+            pointer-events: none;
+            background-color: #eee;
+        }
+            /* Business Details (step 2): wide text boxes */
+            #step2 input[type=text], #step2 input[type=email], #step2 input[type=tel],
+            #step2 input[type=number], #step2 select, #step2 textarea {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+        #step2 .form-group > div.col-md-3,
+        #step2 .form-group > div.col-md-4,
+        #step2 .form-group > div.col-md-5 {
+            width: 75% !important;
+            max-width: 75% !important;
+            flex: 0 0 75% !important;
+        }
+        /* a Code box (col-md-1) followed by a Number box keeps its row aligned */
+        #step2 .form-group > div.col-md-1 + div {
+            width: 66.6667% !important;
+            max-width: 66.6667% !important;
+            flex: 0 0 66.6667% !important;
+        }
+
+        /* Payment step: space between the text boxes */
+        #PayinslipTable .col-lg-6 {
+            min-height: 66px !important;
+            margin-bottom: 0 !important;
+        }
+
+        #PayinslipTable .col-md-7 input.form-control {
+            height: 40px !important;
+        }
+
+        #PayinslipTable label.control-label {
+            padding-top: 9px !important;
+        }
     </style>
 </head>
 
@@ -114,7 +164,7 @@
     });
     </script>
 
-    @using (Html.BeginForm("Create", "License", FormMethod.Post, new { enctype = "multipart/form-data", Id = "Create" }))
+    @using (Html.BeginForm("Create", "License", FormMethod.Post, new { enctype = "multipart/form-data", Id = "Create", autocomplete = "off" }))
     {
         @Html.AntiForgeryToken()
 
@@ -283,21 +333,6 @@
                         </dl>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                         @*<dl class="dl-horizontal">
             <dt>
                 License Type :
@@ -367,10 +402,6 @@
         </dl>*@
 
 
-
-
-
-
                         <div class="form-group" hidden>
                             <div class="col-md-offset-2 col-md-10" align="right">
                                 <input type="submit" id="createLicense" value="Create" class="btn btn-outline-success" />
@@ -385,26 +416,23 @@
                         <legend align="center">Payment Details</legend>
                         <div>
                             <div>
-                                <div class="form-group">
-                                    @Html.Label("Payin slip Number", new { @class = "control-label col-md-2" })
-                                    <div class="col-md-3">
-                                        @Html.TextBox("PayinslipNumber", null, new { @class = "form-control", onkeypress = "return blockSpecialCharandnums(event)", minLength = "11" })
-
+                                <div class="form-group" style="margin-left:0; margin-right:0; padding-left:10px;">
+                                    <div class="col-lg-6">
+                                        @Html.Label("Payin slip Number", new { @class = "control-label col-md-5" })
+                                        <div class="col-md-7">
+                                            @Html.TextBox("PayinslipNumber", null, new { @class = "form-control", onkeypress = "return blockSpecialCharandnums(event)", minLength = "11" })
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <span id="addbtn">
+                                            <button class="btn btn-default" title="Add" type="button" onclick="PayInSlipCheck()"> Add </button>
+                                            <span class="sr-only">Add Payin slip number</span>
+                                        </span>
                                     </div>
                                 </div>
 
                                 @Html.Hidden("PayinslipNumberData", null, new { htmlAttributes = new { @class = "form-control", id = "PayinslipNumberData" } })
                                 @Html.Hidden("PayinslipTableData", null, new { htmlAttributes = new { @class = "form-control", id = "PayinslipTableData" } })
-
-                                <div class="form-group">
-                                    <span id="addbtn">
-                                        <button class="btn btn-default" title="Add" type="button" onclick="PayInSlipCheck()"> Add </button>
-                                        <span class="sr-only">Add Payin slip number</span>
-
-
-                                    </span>
-                                </div>
-
 
                             </div>
                             <div>
@@ -415,18 +443,10 @@
 
                                     </tr>
 
-
-
                                 </table>
                             </div>
 
-
-
                         </div>
-
-
-
-
                     </div>
                     @*code for rms integration*
                                             <div class="step-tab-panel" id="step5">
@@ -610,16 +630,6 @@
     <script src="~/Scripts/jquery-steps.js"></script>
 
    
-    
-
-
-    
-    
-    
-    
-    
-    
-    
     
     
     
@@ -1200,11 +1210,6 @@
 
         });
     </script>
-
-
-
-
-
 
 
 </body>

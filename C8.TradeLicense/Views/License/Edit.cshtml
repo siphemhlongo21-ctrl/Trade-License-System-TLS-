@@ -3,7 +3,7 @@
 @using C8.TradeLicense.DataAccessLayer
 @using C8.TradeLicense.Models
 @{
-    ViewBag.Title = "Edit License";
+    ViewBag.Title = "Update License";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -27,7 +27,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Remove Tap Highlight on Windows Phone IE -->
     <meta name="msapplication-tap-highlight" content="no" />
-
+    <link rel="stylesheet" href="~/Content/jquery-steps.css" />
     <link rel="icon" type="image/png" href="assets/img/favicon-16x16.png" sizes="16x16">
     <link rel="icon" type="image/png" href="assets/img/favicon-32x32.png" sizes="32x32">
 
@@ -62,9 +62,42 @@
             background-color: aliceblue;
             border-bottom: 1px solid #00d0ff;
         }
-           .error {
-        color: tomato;
-    }
+
+        .error {
+            color: tomato;
+        }
+
+        /* wider Licence Details dropdowns */
+        #step4 dl.dl-horizontal dd > .col-md-3 {
+            width: 70% !important;
+            max-width: 70% !important;
+            flex: 0 0 70% !important;
+        }
+
+        /* steps 1-3 are view-only on Update License */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea,
+        #step3 button, #step3 .btn {
+            pointer-events: none;
+            background-color: #eee;
+        }
+
+        /* no Replace link on documents */
+        #step3 a[onclick*="ReplaceDocument"] {
+            display: none;
+        }
+
+        /* wider Licence Details dropdowns */
+        #step4 dl.dl-horizontal dd > .col-md-3 {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+        }
+
+        #step4 dl.dl-horizontal dd {
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 
@@ -74,7 +107,27 @@
 <br />
 <body class="disable_transitions sidebar_main_open sidebar_main_swipe">
     <script>
-            $(document).ready(function () {
+$(document).ready(function () {
+                // Update License: steps 1-3 are view-only
+var $locked = $('#step1, #step2, #step3');
+
+// text boxes: readonly still posts the value to the server
+$locked.find('input[type=text], input[type=email], input[type=number], input[type=tel], textarea')
+       .prop('readonly', true).css('background-color', '#eee');
+
+// dropdowns, checkboxes, file boxes: can't be clicked, but still post their value
+$locked.find('select, input[type=checkbox], input[type=radio], input[type=file]')
+       .css({ 'pointer-events': 'none', 'background-color': '#eee' })
+       .attr('tabindex', -1);
+
+// buttons in step 3 (Upload, Replace, etc.)
+    $('#step3 button, #step3 .btn').prop('disabled', true).css('pointer-events', 'none');
+
+    // no replacing documents on Update License: remove the Replace links and switch the function off
+    $('#step3 a[onclick*="ReplaceDocument"]').closest('td').html('<span class="text-muted">View only</span>');
+    window['ReplaceDocument'] = function () { return false; };
+
+
                 var currentItemType = $("#ddlItemTypeName option:selected").text();
                 $("#ClientId").val('@client.ClientId');
         if (currentItemType !== "Item 2") {
@@ -96,11 +149,14 @@
 
     });
     </script>
+    <div class="panel-heading">
+   <h2 align="center" style="font-size:30px; margin-top:20px;">Update License </h2>
+</div>
 
     @using (Html.BeginForm("Edit", "License", FormMethod.Post, new { enctype = "multipart/form-data" }))
     {
         @Html.AntiForgeryToken()
-  
+
 
         <div id="demo">
             <div class="step-app">
@@ -113,25 +169,81 @@
                    
                 </ul>
                 <div class="step-content">
-                    <div class="step-tab-panel" id="step1" align="center">
-                        <br />
-                        <br />
-                        <br />
-                        @Html.Partial("~/Views/Shared/_ClientPartial.cshtml")
-                        <br>
-                        <br>
-                        <br>
-                        <br>
+                    <div class="step-tab-panel" id="step1">
+                        <legend align="center">Customer Information</legend>
+                        <div class="form-horizontal" align="left">
+                            <div class="form-group">
+                                <label class="control-label col-md-2">ID Number</label>
+                                <div class="col-md-3">
+                                    <input type="text" value="@client.IdentityOrPassportNumber" class="form-control" disabled="disabled" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Name</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="ClientName" value="@client.Fullname" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Residential Address</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="ClientAddress" value="@client.ResidentialAddress1" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Cellphone Number</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="ClientCellphone" value="@client.CellphoneNumber" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Email Address</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="ClientEmail" value="@client.EmailAddress" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Customer Type</label>
+                                <div class="col-md-3">
+                                    @Html.DropDownList("CustomerType", null, "-- Select Customer Type --", new { @class = "form-control", required = "required" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Individual Type</label>
+                                <div class="col-md-3">
+                                    @Html.DropDownList("Individual", (SelectList)ViewBag.IndividualType, "-- Select Individual Type --", new { @class = "form-control", required = "required" })
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="step-tab-panel" id="step2" align="center">
-                        <br />
-                        <br />
-                        <br />
-                        @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml")
-                        <br />
-                        <br />
-                        <br />
-                        <br />
+                    <div class="step-tab-panel" id="step2">
+                        <legend align="center">Business Information</legend>
+                        <div class="form-horizontal" align="left">
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Business Name</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="BusinessName" value="@business.ProposedTradeName" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Business Address</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="BusinessAddress" value="@business.ResidentialAddress1" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Business Telephone</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="BusinessTelephone" value="@business.TelephoneNumber" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label col-md-2">Business Cellphone</label>
+                                <div class="col-md-3">
+                                    <input type="text" name="BusinessCellphone" value="@business.CellphoneNumber" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="step-tab-panel" id="step3">
                         <br />
@@ -139,28 +251,11 @@
                         <br />
                         <legend align="center">Business Documents</legend>
 
-
                         @if (documentsList.Any())
                         {
                             <strong>Uploaded Documents</strong>
 
-                            <table class="table-bordered">
-                                <tr>
-                                    <th>Document Type</th>
-                                    @* <th>FileName</th>*@
-                                    <th>Created Date</th>
-                                </tr>
-                                @foreach (var item in documentsList)
-                                {
-                                    <tr>
-                                        <td style="padding-right: 10px">@item.Document.DocumentName </td>
-                                        @*   <td style="padding-right: 10px">@Html.ActionLink(item.FileName, "Download", "Client", new { id = item.FileUploadId, file = item.FileName, clientId = Model.ClientId }, htmlAttributes: null)</td>*@
-                                        <td style="padding-right: 10px">@item.CreatedDateTime</td>
-
-                                    </tr>
-
-                                }
-                            </table>
+                            @Html.Partial("~/Views/Shared/_DocumentActions.cshtml", documentsList)
                         }
 
 
@@ -181,10 +276,10 @@
                         <br />
                         <legend align="center">License Details</legend>
                         @Html.HiddenFor(model => model.LicenseId)
-                   
+
                         @Html.HiddenFor(model => model.ItemTypeId)
                         @Html.HiddenFor(model => model.StatusId)
-                      
+
                         <div class="form-group" hidden="hidden">
                             @Html.LabelFor(model => model.ClientId, new { @class = "control-label col-md-2" })
                             <div class="col-md-3">
@@ -193,17 +288,17 @@
                             </div>
                         </div>
                         <dl class="dl-horizontal">
+                           
                             <dt>
                                 License Type :
                             </dt>
                             <dd>
                                 <div class="col-md-3">
-                                    @Html.Label(licenseType.LicenseTypeName)
+                                    @Html.DropDownList("LicenseTypeId", null, "Select License Type", new { @class = "form-control", @required = "required" })
+                                    @Html.ValidationMessageFor(model => model.LicenseTypeId)
                                     <div hidden="hidden">
-                                        @Html.Editor("LicenseTypeId", new { htmlAttributes = new { @class = "form-control" } })
                                         @Html.Editor("BusinessID", new { htmlAttributes = new { @class = "form-control" } })
                                     </div>
-
                                 </div>
                             </dd>
                             <dt>
@@ -221,9 +316,8 @@
                             </dt>
                             <dd>
                                 <div class="col-md-3">
-                                    @Html.Label(itemType.ItemTypeName)
-                                    @Html.Hidden(itemType.ItemTypeId.ToString(),new { htmlAttributes = new { name = "ItemTypeId",id= "ItemTypeId", @class = "form-control" } })
-
+                                    @Html.DropDownList("ItemTypeId", null, "Select Item Type", new { @class = "form-control", @required = "required", @id = "ItemTypeId" })
+                                    @Html.ValidationMessageFor(model => model.ItemTypeId)
                                 </div>
                             </dd>
                             <dt>
@@ -246,10 +340,10 @@
                                 </div>
                             </dd>
 
-                            <dt hidden="hidden"> 
+                            <dt hidden="hidden">
                                 Inspections Done ? :
                             </dt>
-                            <dd  hidden="hidden">
+                            <dd hidden="hidden">
                                 <div class="col-md-3">
                                     @Html.CheckBox("inspectionsCompleteCheck")
                                 </div>
@@ -276,7 +370,7 @@
                                     <div id="collapseOne" class="panel-collapse collapse in">
                                         <div class="panel-body">
 
-                                       
+
 
                                             <table class="table">
 
@@ -285,7 +379,7 @@
                                                     <th>
                                                         @Html.DisplayName("Pay in slip Number")
                                                     </th>
-                                                   
+
                                                     <th>
                                                         @Html.DisplayName("Customer Account Number")
                                                     </th>
@@ -323,7 +417,7 @@
                                                         <td>
                                                             @item.PAYINSLIP_NO
                                                         </td>
-                                                       
+
                                                         <td>
                                                             @item.CUST_ACCT_NO
                                                         </td>
@@ -346,7 +440,7 @@
                                                             @item.BALANCE_UNALLOCATED_AMOUNT
                                                         </td>
                                                         <td>
-                                                            @item.PAYINSLIP_DATE 
+                                                            @item.PAYINSLIP_DATE
                                                         </td>
                                                         <td>
                                                             @item.PAID_DATE
@@ -360,10 +454,6 @@
                                                 }
 
                                             </table>
-
-
-
-
                                         </div>
                                     </div>
                                 </div>
@@ -371,22 +461,20 @@
 
                         </div>
 
-
-
-
                     </div>
-
-
-                    
-
-                    
-                   
 
                 </div>
                 
                 <div class="step-footer">
                     <div align="left" class="col-lg-3">
-                        @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        @if (User.IsInRole("Department Clerk"))
+                        {
+                            @Html.ActionLink("Back to List", "Index", "Business", null, new { @class = "btn btn-outline-primary" })
+                        }
+                        else
+                        {
+                            @Html.ActionLink("Back to List", "Index", "License", null, new { @class = "btn btn-outline-primary" })
+                        }
                     </div>
                     <div align="center" class="col-lg-6">
                         <button data-direction="prev" class="btn btn-outline-primary">Previous</button>
@@ -401,9 +489,9 @@
     <script src="~/Scripts/jquery-steps.js"></script>
 
     <script type="text/javascript">
-        $('#demo').steps({
-            onFinish: function () { document.getElementById("createLicense").click(); }
-        });
+$('#demo').children('div').steps({
+    onFinish: function () { document.getElementById("createLicense").click(); }
+});
 
         $("table").addClass("table table-bordered")
 
@@ -586,7 +674,7 @@
                     const year = date.getFullYear();
                     const hour = today.getHours();
                     const min = ('0' + today.getMinutes()).slice(-2);
-                  
+
                     return `${year}-${month}-${day} ${hour}:${min}`;
                 }
             });
@@ -600,12 +688,42 @@
                     const year = date.getFullYear();
                     const hour = today.getHours();
                     const min = ('0' + today.getMinutes()).slice(-2);
-                  
+
                     return `${year}-${month}-${day} ${hour}:${min}`;
                 }
             });
 
         });
+
+        // Item Type changed: reload Sub-Category and Condition for that item type
+function loadItemLists(itemTypeId) {
+    var sub  = $("#ItemSubCategoryId");
+    var cond = $("#ItemConditionId");
+
+    if (!itemTypeId) {
+        sub.html('<option value="">Select Sub Category</option>');
+        cond.html('<option value="">Select Item Condition</option>');
+        return;
+    }
+
+    $.get('@Url.Action("GetSubCategoriesByItemType", "License")', { itemTypeId: itemTypeId }, function (data) {
+        sub.empty().append('<option value="">Select Sub Category</option>');
+        $.each(data, function (i, item) {
+            sub.append($('<option></option>').val(item.Value).text(item.Text));
+        });
+    });
+
+    $.get('@Url.Action("GetItemConditionsByItemType", "License")', { itemTypeId: itemTypeId }, function (data) {
+        cond.empty().append('<option value="">Select Item Condition</option>');
+        $.each(data, function (i, item) {
+            cond.append($('<option></option>').val(item.Value).text(item.Text));
+        });
+    });
+}
+
+$(document).on('change', '#ItemTypeId', function () {
+    loadItemLists($(this).val());
+});
     </script>
 </body>
 </html>

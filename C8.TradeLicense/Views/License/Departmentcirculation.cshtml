@@ -62,6 +62,38 @@
         .error {
             color: tomato;
         }
+
+        /* steps 1-6 are view-only; only step 7 (Department Circulation) is editable */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea,
+        #step4 input, #step4 select, #step4 textarea,
+        #step5 input, #step5 select, #step5 textarea,
+        #step6 input, #step6 select, #step6 textarea {
+            pointer-events: none;
+            background-color: #eee;
+        }
+
+            /* Business Details (step 2): wide text boxes */
+            #step2 input[type=text], #step2 input[type=email], #step2 input[type=tel],
+            #step2 input[type=number], #step2 select, #step2 textarea {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+        #step2 .form-group > div.col-md-3,
+        #step2 .form-group > div.col-md-4,
+        #step2 .form-group > div.col-md-5 {
+            width: 75% !important;
+            max-width: 75% !important;
+            flex: 0 0 75% !important;
+        }
+        /* a Code box (col-md-1) followed by a Number box keeps its row aligned */
+        #step2 .form-group > div.col-md-1 + div {
+            width: 66.6667% !important;
+            max-width: 66.6667% !important;
+            flex: 0 0 66.6667% !important;
+        }
     </style>
 </head>
 
@@ -387,12 +419,11 @@
                         </div>
 
                     }
-                    <div align="center" class="col-lg-6">
-
-                        <button data-direction="prev" class="btn btn-outline-primary">Previous</button>
-                        <button data-direction="next" class="btn btn-outline-primary">Next</button>
-                        <button data-direction="finish" class="btn btn-outline-success">Finish</button>
-                    </div>
+                <div align="center" class="col-lg-6">
+                    <button data-direction="prev" class="btn btn-outline-primary">Previous</button>
+                    <button data-direction="next" class="btn btn-outline-primary">Next</button>
+                    <button data-direction="finish" class="btn btn-outline-success">Finish</button>
+                </div>
 
                 </div>
                 <br />
@@ -402,6 +433,54 @@
             </div>
         </div>
     }
+    @if (Model.LicenseDetails.Status.StatusKey == StatusKeys.AdministratorRejected)
+{
+    using (Html.BeginForm("ResubmitForAdminReview", "License", FormMethod.Post, new { id = "resubmitForm", style = "text-align:center; margin-top:10px;" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("LicenseId", Model.LicenseDetails.LicenseId)
+
+        @* Carries the Clerk's edits from the partials into the POST *@
+        <input type="hidden" name="ClientName"        value="@client.Name" />
+        <input type="hidden" name="ClientAddress"     value="@client.ResidentialAddress1" />
+        <input type="hidden" name="ClientCellphone"   value="@client.CellphoneNumber" />
+        <input type="hidden" name="ClientEmail"       value="@client.EmailAddress" />
+        <input type="hidden" name="BusinessName"      value="@business.ProposedTradeName" />
+        <input type="hidden" name="BusinessAddress"   value="@business.ResidentialAddress1" />
+        <input type="hidden" name="BusinessTelephone" value="@business.TelephoneNumber" />
+        <input type="hidden" name="BusinessCellphone" value="@business.CellphoneNumber" />
+
+        <button type="submit" id="resubmitLicense" class="btn btn-outline-primary"
+                onclick="return copyEditedValuesAndConfirm();">
+            Re-submit for Administrator Review
+        </button>
+    }
+
+    <script>
+        function copyEditedValuesAndConfirm() {
+            // Copy the LIVE values from the visible partial inputs into the hidden
+            // fields of the resubmit form — otherwise we'd submit the stale @client values.
+            var map = {
+                'ClientName':        'ClientName',
+                'ClientAddress':     'ClientAddress',
+                'ClientCellphone':   'ClientCellphone',
+                'ClientEmail':       'ClientEmail',
+                'BusinessName':      'BusinessName',
+                'BusinessAddress':   'BusinessAddress',
+                'BusinessTelephone': 'BusinessTelephone',
+                'BusinessCellphone': 'BusinessCellphone'
+            };
+            for (var src in map) {
+                var visible = document.querySelector('#resubmitForm').closest('body')
+                    ? document.querySelector('input[name="' + map[src] + '"]:not([type="hidden"])')
+                    : null;
+                var hidden = document.querySelector('#resubmitForm input[type="hidden"][name="' + map[src] + '"]');
+                if (visible && hidden) hidden.value = visible.value;
+            }
+            return confirm('Re-submit this application to the Administrator for review?');
+        }
+    </script>
+}
     <script src="~/Scripts/jquery-steps.js"></script>
 
     <script type="text/javascript">
@@ -445,7 +524,7 @@
         }
 
         function AddDoc(element) {
-                        
+
             if (element == "") {
 
                 document.getElementById("hidden" + element.id).value = "N/A";
@@ -459,7 +538,7 @@
         }
         function addcomment(element)
         {
-                        
+
             if (element.value == "") {
                 document.getElementById("value" + element.id).value = "N/A"
             }
@@ -482,7 +561,7 @@
         };
         function insRow() {
 
-          
+
             var table = document.getElementById('DepartmentTable');
             var selectedoption = document.getElementById('DepartmentList');
             document.getElementById('DepartmentList').style.borderColor = "";
@@ -502,7 +581,7 @@
                 document.getElementById('AllocatedDateName').value = "@DateTime.Now.ToShortDateString()";
                 document.getElementById('Refnum').value = "*Ref" + "@Model.LicenseDetails.LicenseId";
                 document.getElementById('AllocatedDate').value = "@DateTime.Now.ToShortDateString()";
-                document.getElementById('Status').value = "@Model.LicenseDetails.StatusId"
+                document.getElementById('Status').value = "@ViewBag.ManagerResponseStatusId";
                 document.getElementById('StatusName').value = "Awaiting Manager Response"
                 document.getElementById('DepartmentName').value = selectedoption.value
                 document.getElementById('valueComment').value = "N/A"
@@ -526,7 +605,7 @@
             addToArray();
         }
         function addToArray() {
-            
+
             $("#DepartmentTable tr").each(function (i, v) {
                 TableData[i] = Array();
                 Selectedoptions[i] = Array();

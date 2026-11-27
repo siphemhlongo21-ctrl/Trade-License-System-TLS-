@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using Microsoft.AspNet.Identity;
@@ -46,6 +47,7 @@ namespace C8.TradeLicense.Controllers
             {
                 //TG20150309a.
                 //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -68,19 +70,19 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "DepartmentName":
                             //Search by department name
-                            departmentContacts = departmentContacts.Where(d => d._DepartmentId.DepartmentName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            departmentContacts = departmentContacts.Where(d => d._DepartmentId.DepartmentName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "InspectorName":
                             //Search by inspector name                            
-                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName.ToLower() + " " + d.User.LastName.ToLower()).Contains(inputSearch.ToLower()) && d.DepartmentHeadContactId != null).ToList();
+                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName + " " + d.User.LastName).ContainsIgnoreCase(inputSearch) && d.DepartmentHeadContactId != null).ToList();
                             break;
                         case "ChiefInspectorName":
                             //Search by chief inspector name
-                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName.ToLower() + " " + d.User.LastName.ToLower()).Contains(inputSearch.ToLower()) && d.DepartmentHeadContactId == null).ToList();
+                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName + " " + d.User.LastName).ContainsIgnoreCase(inputSearch) && d.DepartmentHeadContactId == null).ToList();
                             break;
                         case "Department Clerk":
                             //Search by Department Clerk name
-                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName.ToLower() + " " + d.User.LastName.ToLower()).Contains(inputSearch.ToLower()) && d.DepartmentHeadContactId == null).ToList();
+                            departmentContacts = departmentContacts.Where(d => (d.User.FirstName + " " + d.User.LastName).ContainsIgnoreCase(inputSearch) && d.DepartmentHeadContactId == null).ToList();
                             break;
                         default:
                             departmentContacts = departmentContacts.ToList();
@@ -95,11 +97,11 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 int pageNumber = page ?? 1;
-                int pageSize = 5;
+                int pageSize = 10;
                 ViewBag.CurrentFilter = inputSearch;
                 ViewBag.selecetedSearch = selectedSearch;
                 ViewBag.DepartmentContactCount = departmentContacts.ToList().Count;
-                return View(departmentContacts.ToList().ToPagedList(pageNumber, pageSize));
+                return View(departmentContacts.ToList().DepartmentContacts().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {

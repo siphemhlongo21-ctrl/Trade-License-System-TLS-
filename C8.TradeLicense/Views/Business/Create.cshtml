@@ -1,4 +1,4 @@
-@using System.ComponentModel
+﻿@using System.ComponentModel
 @using C8.TradeLicense.DataAccessLayer
 @using C8.TradeLicense.Models
 @using System.Linq
@@ -581,7 +581,7 @@
                         </div>
                         <div class="form-group">
                             @Html.LabelFor(model => model.BusinessDetails.ProposedTradeName, new { @class = "control-label col-md-2 required-field" })
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 @Html.TextBoxFor(model => model.BusinessDetails.ProposedTradeName, new { @class = "form-control", @required = "required" })
                                 @Html.ValidationMessageFor(model => model.BusinessDetails.ProposedTradeName)
                             </div>
@@ -589,7 +589,7 @@
 
                         <div class="form-group">
                             @Html.LabelFor(model => model.BusinessDetails.BusinessTypeId, new { @class = "control-label col-md-2 required-field" })
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 @Html.DropDownListFor(model => model.BusinessDetails.BusinessTypeId, Model.BusinessTypeList, "--Select Business Type--", new { @class = "form-control", id = "ddlBusinessType", @required = "required" })
                                 @Html.ValidationMessageFor(model => model.BusinessDetails.BusinessTypeId)
                             </div>
@@ -794,8 +794,8 @@
                         <div class="form-group">
                             @Html.LabelFor(model => model.LicenseDetails.ItemSubCategoryId, new { @class = "control-label col-md-2 required-field" })
                             <div class="col-md-3">
-                                @Html.DropDownListFor(model => model.LicenseDetails.ItemSubCategoryId,Model.ItemSubCategoryList, "---Select Sub Category---", new { @class = "form-control", id = "ddlItemSubCategoryName", @required = "required" })
-                                @Html.ValidationMessageFor(model => model.LicenseDetails.ItemSubCategoryId)
+                                @Html.DropDownListFor(model => model.BusinessDetails.ItemSubCategoryId,Model.ItemSubCategoryList, "---Select Sub Category---", new { @class = "form-control", id = "ddlItemSubCategoryName", @required = "required" })
+                                @Html.ValidationMessageFor(model => model.BusinessDetails.ItemSubCategoryId)
                                 @Html.Hidden("itemSubCategoryValue")
                             </div>
 

@@ -2,6 +2,7 @@
 
 @using C8.TradeLicense.DataAccessLayer;
 @using C8.TradeLicense.Models;
+@using System.Linq;
 @{
     ViewBag.Title = "License Documents";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -15,6 +16,7 @@
     var RefusalDocs = (IEnumerable<FileUpload>)ViewData["RefusalDocs"];
     var RefusalsignDocs = (IEnumerable<FileUpload>)ViewData["RefusalsignDocs"];
     var AppealDocs = (IEnumerable< FileUpload>)ViewData["AppealDocs"];
+    var licenseDocs = (IEnumerable<FileUpload>)ViewData["LicenseDocs"] ?? Enumerable.Empty<FileUpload>();
     var InspectionRequestData = (IEnumerable<InspectionRequest>)ViewData["InspectionRequestData"];
     var InspectionData = (IEnumerable<InspectionResponse>)ViewData["InspectionData"];
     var RefusalData = (IEnumerable<Refusal>)ViewData["RefusalData"];
@@ -121,6 +123,26 @@
             <br />
             <legend align="center">License Application Documents</legend>
 
+            @if (licenseDocs.Any())
+            {
+                <strong>Licence Documents</strong>
+
+                <table class="table-bordered">
+                    <tr>
+                        <th>Document Type</th>
+                        <th>File Name</th>
+                        <th>Created Date</th>
+                    </tr>
+                    @foreach (var item in licenseDocs)
+                    {
+                        <tr>
+                            <td style="padding-right: 10px">@(item.Document == null ? "" : item.Document.DocumentName)</td>
+                            <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
+                            <td style="padding-right: 10px">@item.Uploadeddate</td>
+                        </tr>
+                    }
+                </table>
+            }
 
             @if (clientDocs.Any())
             {

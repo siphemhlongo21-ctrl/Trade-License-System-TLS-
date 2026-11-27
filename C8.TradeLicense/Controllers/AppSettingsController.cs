@@ -7,6 +7,7 @@ using System.Net;
 using System.Web;
 using System.Web.Mvc;
 using C8.TradeLicense.DataAccessLayer;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Keys;
 using C8.TradeLicense.Models;
 
@@ -21,7 +22,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             var appSettings = db.AppSettings.Include(a => a.CreatedByUser).Include(a => a.ModifiedByUser);
-            return View(appSettings.ToList());
+            return View(ListSort.ToSortedAppSettings(appSettings.ToList()));
         }
 
         // GET: AppSettings/Details/5

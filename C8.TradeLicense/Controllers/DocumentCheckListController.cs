@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using C8.TradeLicense.ViewModels;
@@ -26,7 +27,7 @@ namespace C8.TradeLicense.Controllers
             var documentCheckList = db.DocumentCheckLists.Where(c => c.IsActive && c.IsDeleted == false);
             ViewBag.DocumentListCount = documentCheckList.Count();
             //}
-            return View(documentCheckList.ToList());
+            return View(documentCheckList.ToList().DocumentCheckLists());
         }
 
         // GET: /DocumentCheckList/Details/5

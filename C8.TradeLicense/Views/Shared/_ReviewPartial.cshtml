@@ -75,36 +75,7 @@
 
     }
   
-    @if (ChiefReview != null && ChiefReview.Any())
-    {
-        isrecord = true;
-        <table>
-            <legend>Chief Review</legend>
-            <tr>
-                <td>Name</td>
-                <td>Date</td>
-                <td>Decision</td>
-                <td>Comment</td>
-
-            </tr>
-            @foreach (var record in ChiefReview)
-            {
-                <tr>
-
-                    <td>@record.User.FullName</td>
-                    <td>@record.DateReviewed</td>
-                    <td>@record.Decision</td>
-
-                    <td>@record.Comment</td>
-
-
-                </tr>
-            }
-
-
-        </table>
-
-    }
+ 
     @*@if (ManagerReview.Count() > 0)*@
         @if (ManagerReview != null && ManagerReview.Any())
         {

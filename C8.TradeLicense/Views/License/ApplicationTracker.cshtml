@@ -40,6 +40,26 @@
     });
     
 </script>
+<style>
+    .action-menu {
+        display: inline-block;
+    }
+
+        .action-menu .dropdown-menu {
+            min-width: 200px;
+        }
+
+            .action-menu .dropdown-menu > li > a {
+                cursor: pointer;
+                padding: 6px 15px;
+            }
+
+                .action-menu .dropdown-menu > li > a:hover {
+                    background-color: #f5f5f5;
+                    color: #000;
+                }
+</style>
+
 @{
     ViewBag.Title = "Application Tracker";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -63,10 +83,25 @@
 <div class="alert alert-info">
     <h4 style="font-family:Arial;color:white" align="center">Track an Application by Selecting a search option below.</h4>
     @*License Status : @Html.DropDownList("StatusId", "All License Status") <br/>*@
-    @Html.RadioButton("selectedSearch", "BusinessName")&nbsp;Business Name
-    @Html.RadioButton("selectedSearch", "ClientName")&nbsp;Customer Surname
-    @Html.RadioButton("selectedSearch", "ReferenceNo")&nbsp;License Number
- 
+
+    @if (ViewBag.selecetedSearch == null || ViewBag.selecetedSearch == "BusinessName")
+    {
+        @Html.RadioButton("selectedSearch", "BusinessName", true)
+    }
+    else
+    {
+        @Html.RadioButton("selectedSearch", "BusinessName", false)
+    }
+    &nbsp;Business Name
+
+    @Html.RadioButton("selectedSearch", "ClientName",
+        (string)ViewBag.selecetedSearch == "ClientName")
+    &nbsp;Customer Name
+
+    @Html.RadioButton("selectedSearch", "ReferenceNo",
+        (string)ViewBag.selecetedSearch == "ReferenceNo")
+    &nbsp;License Number
+
     @Html.TextBox("inputSearch", ViewBag.FilterValue as string, new { @class = "myText" })
     <input type="submit" value="Search" class="btn btn-outline-info" id="btnSearch" />
     <a href="@Url.Action("ApplicationTracker")">
@@ -121,7 +156,7 @@
                                 <th>
                                     @Html.DisplayNameFor(model => model.NotificationUpdatedDateTime)
                                 </th>*@
-                            <th></th>
+                            <th>Action</th>
                         </tr>
 
                         @foreach (var item in Model)
@@ -159,41 +194,56 @@
                                 <th>
                                     @Html.DisplayFor(modelItem => item.Status.StatusName)
                                 </th>
+
                                 @*   <td>
-                                        @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
-                                    </td>
-                                    <td>
-                                        @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
-                                    </td>*@
+            @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
+        </td>*@
 
 
-                                <td>
-                                    @{
-                            License License = db.Licenses.Find(item.LicenseId);
-                            @*var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
-                            if (License.StatusId == statuspendingInspection)
-                            {
-                                <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
-                                    <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                                    <span class="sr-only">Departmentcirculation</span>
-                                </a>
-                                        <a href="@Url.Action("Delete", new { id = item.LicenseId })">
-                                            <i class="glyphicon glyphicon-remove" title="Cancel Application"></i>
-                                        </a>
-                                        <span class="sr-only">Cancel Application</span>
-                            }*@
-                            <a href="@Url.Action("ApplicationTrackerDetails", new { Id = item.LicenseId })">
-                                <i class="glyphicon glyphicon-list" title="View Details"></i>
-                                <span class="sr-only">Details</span>
+                                <td style="vertical-align: middle; text-align: center;">
+                                    <div class="dropdown action-menu">
+                                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            Actions
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right">
+
+                                            @* Original commented out logic kept intact *@
+                                            @{
+                                                License License = db.Licenses.Find(item.LicenseId);
+                                                @*var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
+                        if (License.StatusId == statuspendingInspection)
+                        {
+                            <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
+                                <i class="glyphicon glyphicon-pencil" title="Edit"></i>
+                                <span class="sr-only">Departmentcirculation</span>
                             </a>
-                            <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId ,Screen ="ApplicationTracker"})">
-                                <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                <span class="sr-only">Documents</span>
-                            </a>
-                                        @* @Html.ActionLink("Edit", "Edit", new { id = item.LicenseId }) |*@
-                                        @*@Html.ActionLink("Details", "Details", new { id = item.LicenseId }) |*@
-                                        @* @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
-                                    }
+                                    <a href="@Url.Action("Delete", new { id = item.LicenseId })">
+                                        <i class="glyphicon glyphicon-remove" title="Cancel Application"></i>
+                                    </a>
+                                    <span class="sr-only">Cancel Application</span>
+                        }*@
+                                            }
+
+                                            <li>
+                                                <a href="@Url.Action("ApplicationTrackerDetails", new { Id = item.LicenseId })">
+                                                    <i class="glyphicon glyphicon-list"></i> View Details
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId ,Screen ="ApplicationTracker"})">
+                                                    <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                                </a>
+                                            </li>
+
+                                            @* @Html.ActionLink("Edit", "Edit", new { id = item.LicenseId }) |*@
+                                            @*@Html.ActionLink("Details", "Details", new { id = item.LicenseId }) |*@
+                                            @* @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
+
+                                        </ul>
+                                    </div>
                                 </td>
 
                             </tr>

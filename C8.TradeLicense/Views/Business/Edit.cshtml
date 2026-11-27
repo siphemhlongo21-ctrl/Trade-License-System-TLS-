@@ -54,6 +54,12 @@
         color: tomato;
     }
 
+    /* Step 1 (Customer Details) is view-only on Update Business */
+    #step1 input, #step1 select, #step1 textarea {
+        pointer-events: none;
+        background-color: #eee;
+    }
+
 </style>
 
 <script type="text/javascript">
@@ -496,18 +502,6 @@
     });
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 </script>
 
 
@@ -542,7 +536,7 @@
             </ul>
             <div class="step-content">
                 <div class="step-tab-panel" id="step1" align="center">
-                    @Html.Partial("~/Views/Shared/_ClientPartial.cshtml",client)
+                    @Html.Partial("~/Views/Shared/_ClientPartial.cshtml",client, new ViewDataDictionary { { "ReadOnly", true } })
 
                 </div>
                 <div class="step-tab-panel" id="step2" align="center">
@@ -685,7 +679,7 @@
 
                             <div class="col-md-3">
 
-                                @Html.Editor("TelephoneNumber", new { htmlAttributes = new { @class = "form-control", maxlength = 10, MinLength = 10, @onkeypress = "return blockSpecialCharandnums(event)" } })
+                                @Html.TextBoxFor(model => model.BusinessDetails.TelephoneNumber, new { @class = "form-control", maxlength = 10, MinLength = 10, @onkeypress = "return blockSpecialCharandnums(event)" })
                                 @Html.ValidationMessageFor(model => model.BusinessDetails.TelephoneNumber)
                             </div>
                         </div>
@@ -698,7 +692,7 @@
 
                             <div class="col-md-3">
 
-                                @Html.Editor("FaxNumber", new { htmlAttributes = new { @class = "form-control", maxlength = 10, MinLength = 10, @onkeypress = "return blockSpecialCharandnumsr(event)" } })
+                                @Html.TextBoxFor(model => model.BusinessDetails.FaxNumber, new { @class = "form-control", maxlength = 10, MinLength = 10, @onkeypress = "return blockSpecialCharandnums(event)" })
                                 @Html.ValidationMessageFor(model => model.BusinessDetails.FaxNumber)
                             </div>
                         </div>
@@ -751,8 +745,8 @@
                         <div class="form-group">
                             @Html.LabelFor(model => model.LicenseDetails.ItemSubCategoryId, new { @class = "control-label col-md-2 required-field" })
                             <div class="col-md-3">
-                                @Html.DropDownListFor(model => model.LicenseDetails.ItemSubCategoryId, Model.ItemSubCategoryList, "---Select Sub Category---", new { @class = "form-control", id = "ddlItemSubCategoryName", @required = "required" })
-                                @Html.ValidationMessageFor(model => model.LicenseDetails.ItemSubCategoryId)
+                                @Html.DropDownListFor(model => model.BusinessDetails.ItemSubCategoryId, Model.ItemSubCategoryList, "---Select Sub Category---", new { @class = "form-control", id = "ddlItemSubCategoryName", @required = "required" })
+                                @Html.ValidationMessageFor(model => model.BusinessDetails.ItemSubCategoryId)
                                 @Html.Hidden("itemSubCategoryValue")
                             </div>
                         </div>
@@ -781,39 +775,8 @@
 
                     @if (documentsList.Any())
                     {
-
-                        <table class="table-bordered">
-                            <tr>
-                                <th>Document Type</th>
-                                <th>FileName</th>
-                                <th>Created Date</th>
-                                <th>Comment</th>
-                            </tr>
-                            @foreach (var item in documentsList)
-                            {
-                                <tr>
-                                    <td style="padding-right: 10px">@item.Document.DocumentName </td>
-                                       <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
-                                    <td style="padding-right: 10px">@item.Uploadeddate</td>
-                                    <td style="padding-right: 10px">@item.Comments</td>
-
-                                    @*@if (Model.BusinessStatusId == db.Status.Where(s => s.StatusKey == "BusinessApproved").Select(s => s.StatusId).FirstOrDefault())
-                                        {
-                                            <td style="padding-right: 10px">
-                                                <a href="@Html.Action("DeleteFile", "Business", new { id = @item.FileUploadId, Model })">
-                                                    <i class="glyphicon glyphicon-remove" title="Delete"></i>
-                                                    <span class="sr-only">Delete</span>
-                                                </a>
-                                            </td>
-                                        }*@
-
-                                </tr>
-
-                            }
-                        </table>
+                        @Html.Partial("~/Views/Shared/_DocumentActions.cshtml", documentsList)
                     }
-
-
 
                 </div>
                 <br />

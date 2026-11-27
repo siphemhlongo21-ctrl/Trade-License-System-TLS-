@@ -1,4 +1,13 @@
-﻿using System;
+﻿using C8.TradeLicense.DataAccessLayer;
+using C8.TradeLicense.DataAccessLayer.CesarDb;
+using C8.TradeLicense.Helpers;
+using C8.TradeLicense.Keys;
+using C8.TradeLicense.Models;
+using C8.TradeLicense.ViewModels;
+using Microsoft.AspNet.Identity;
+using Microsoft.AspNet.Identity.EntityFramework;
+using PagedList;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -6,13 +15,6 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
-using C8.TradeLicense.DataAccessLayer;
-using C8.TradeLicense.Models;
-using PagedList;
-using Microsoft.AspNet.Identity;
-using C8.TradeLicense.Keys;
-using C8.TradeLicense.DataAccessLayer.CesarDb;
-using Microsoft.AspNet.Identity.EntityFramework;
 
 namespace C8.TradeLicense.Controllers
 {
@@ -77,6 +79,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -98,28 +101,28 @@ namespace C8.TradeLicense.Controllers
             int pendingReview = db.Status.Where(s => s.StatusKey == StatusKeys.AwaitingChiefReview).Select(s => s.StatusId)
                     .FirstOrDefault();
 
-            var Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).OrderBy(l => l.Status.StatusName).ToList();
+            var Licenses = db.Licenses.Include(l => l.Business).Include(l => l.Region).Include(l => l.Status).Include(l => l.LicenseType).Include(l => l.Client).Where(l => l.IsDeleted == false && l.IsActive == true && l.StatusId == pendingReview).ToList();
             if (selectedSearch != null)
             {
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        Licenses = Licenses.Where(l => (l.Client.Name.ToLower() + " " + l.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
 
-                        Licenses = Licenses.Where(l => l.LicenseNumber == inputSearch).ToList();
+                        Licenses = Licenses.Where(l => l.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
 
                         //licenses = licenses.Where(l => l.LicenseId == 0).ToList();
                         break;
                     case "BusinessName":
                         //Search by business name
-                        Licenses = Licenses.Where(l => l.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => l.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        Licenses = Licenses.Where(l => l.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Licenses = Licenses.Where(l => l.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -134,12 +137,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = Licenses.Count();
             ViewBag.Licenses = Licenses;
-            return View(Licenses.ToPagedList(pageNumber, pageSize));
+            return View(Licenses.ToSortedlicenses().ToPagedList(pageNumber, pageSize));
         }
 
         // GET: ChiefReviews/Details/5
@@ -167,6 +170,10 @@ namespace C8.TradeLicense.Controllers
                     return HttpNotFound();
                 }
                 ChiefReview ChiefReview = db.ChiefReview.Where(l => l.LicenseId == id).OrderByDescending(o => o.ChiefReviewId).FirstOrDefault();
+                if (ChiefReview == null)
+                {
+                    return HttpNotFound();
+                }
 
                 var UserId = db.Users.Where(u => u.UserId == ChiefReview.UserId).FirstOrDefault();
                 ViewData["Userdata"] = UserId;
@@ -194,6 +201,48 @@ namespace C8.TradeLicense.Controllers
 
 
                 ViewData["InspectorDocs"] = InspectorDocs;
+
+                // Prepare the model required by _InspectionResponsePartialList.cshtml
+                var licenseApplicationDetails = new LicenseApplicationDetails
+                {
+                    InspectionResponses = db.InspectionResponse
+                        .Where(l => l.LicenseId == license.LicenseId)
+                        .Include(l => l.InspectionRequest)
+                        .Include(l => l.InspectionRequest.Department)
+                        .Include(l => l.InspectionRequest.Status)
+                        .ToList(),
+
+                    DepartmentContacts = db.DepartmentContacts
+                        .Include(l => l.User)
+                        .ToList(),
+
+                    InspectionResponseDocuments = InspectorDocs
+                };
+
+                // Populate review records required by _ReviewPartial.cshtml
+                licenseApplicationDetails.AdministratorReviews = db.AdministratorReviews
+                    .Where(x => x.LicenseId == license.LicenseId)
+                    .Include(x => x.User)
+                    .ToList();
+
+                licenseApplicationDetails.ChiefReviews = db.ChiefReview
+                    .Where(x => x.LicenseId == license.LicenseId)
+                    .Include(x => x.User)
+                    .ToList();
+
+                licenseApplicationDetails.ManagerReviews = db.ManagerRevies
+                    .Where(x => x.LicenseId == license.LicenseId)
+                    .Include(x => x.User)
+                    .ToList();
+
+                licenseApplicationDetails.InspectionAppealsReviews = db.InspectionAppealsReviews
+                    .Include(x => x.InspectionAppeal)
+                    .Include(x => x.User)
+                    .Where(x => x.InspectionAppeal.LicenseId == license.LicenseId)
+                    .ToList();
+
+                ViewData["LicenseApplicationDetails"] = licenseApplicationDetails;
+
                 var InspectoionrequestdocumentTypeId = db.DocumentTypes.Where(dt => dt.DocumentTypeKey == DocumentTypeKeys.InspectionRequestdocument && dt.IsDeleted == false && dt.IsActive)
                                     .Select(d => d.DocumentTypeId)
                                     .FirstOrDefault();
@@ -204,6 +253,28 @@ namespace C8.TradeLicense.Controllers
                 ViewBag.InspectionRequests = new SelectList(db.InspectionRequests, "InspectionRequestId", "RefNumber");
                 ViewBag.ModifiedByUserId = new SelectList(db.Users, "UserId", "FirstName");
 
+
+                var departmentCirculationHistoryVM = new DepartmentCirculationHistoryVM
+                {
+                    InspectionRequests = db.InspectionRequests
+        .Where(l => l.LicenseId == license.LicenseId)
+        .Include(l => l.Department)
+        .Include(l => l.Status)
+        .ToList(),
+
+                    DepartmentContacts = db.DepartmentContacts
+        .Include(l => l.User)
+        .ToList(),
+
+                    InspectionRequestUploadList = db.FileUploads
+        .Include(l => l.Document)
+        .Where(l => l.ClientId == license.ClientId
+            && l.IsDeleted == false
+            && l.IsActive)
+        .ToList()
+                };
+
+                ViewData["DepartmentCirculationHistoryVM"] = departmentCirculationHistoryVM;
 
                 return View(ChiefReview);
             }
@@ -324,8 +395,13 @@ namespace C8.TradeLicense.Controllers
 .Include(l => l.ItemSubCategory)
 .Include(l => l.ItemCondition)
 .FirstOrDefault();
+
+            ModelState.Remove("ChiefReviewDetails.DateReviewed");
+            ModelState.Remove("licenseApplicationDetails.ChiefReviewDetails.DateReviewed");
+
             if (ModelState.IsValid)
             {
+                chiefReview.DateReviewed = DateTime.Now;
                 chiefReview.UserId = Int32.Parse(Userid);
                 chiefReview.LicenseId = licenseId;
 

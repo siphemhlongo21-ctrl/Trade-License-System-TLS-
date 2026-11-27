@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -21,7 +22,7 @@ namespace C8.TradeLicense.Controllers
         {
             ViewBag.BusinessTypeCount = db.BusinessTypes.Where(b => b.IsActive && b.IsDeleted == false).Count();
             var businesstypes = db.BusinessTypes.Include(b => b.CreatedByUser).Include(b => b.ModifiedByUser);
-            return View(businesstypes.ToList().Where(s=>s.IsDeleted!=true));
+            return View(businesstypes.ToList().Where(s => s.IsDeleted != true).ToSortedBusinessTypes());
         }
        // GET: /BusinessType/Details/5
         [Authorize(Roles = "Licensing Administrator" + "," + "System Admin")]

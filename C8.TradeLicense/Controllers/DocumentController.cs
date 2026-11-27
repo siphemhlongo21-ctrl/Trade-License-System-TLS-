@@ -12,6 +12,10 @@ using C8.TradeLicense.Helpers;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 
+using System.IO;
+using System.Text.RegularExpressions;
+using C8.TradeLicense.Keys;
+
 namespace C8.TradeLicense.Controllers
 {
     public class DocumentController : Controller
@@ -37,10 +41,10 @@ namespace C8.TradeLicense.Controllers
         // GET: /Document/
         public ActionResult Index()
         {
-            var documents = db.Documents.Include(d => d.CreatedByUser).Include(d => d.DocumentType).Include(d => d.ModifiedByUser).OrderBy(d => d.DocumentType.DocumentTypeName)
+            var documents = db.Documents.Include(d => d.CreatedByUser).Include(d => d.DocumentType).Include(d => d.ModifiedByUser)
                 .Where(d => d.IsActive && d.IsDeleted == false);
             ViewBag.DocumentCount = documents.Count();
-            return View(documents.ToList());
+            return View(documents.ToList().ToSortedDocuments());
         }
         public async Task<ActionResult> Download(string fileLink)
         {
@@ -79,6 +83,8 @@ namespace C8.TradeLicense.Controllers
             ViewBag.ModifiedByUserId = new SelectList(db.Users, "UserId", "FirstName");
             return View();
         }
+
+
 
         // POST: /Document/Create
         // To protect from overposting attacks, please enable the specific properties you want to bind to, for 
@@ -119,7 +125,71 @@ namespace C8.TradeLicense.Controllers
             return View(document);
         }
 
+        private static readonly string[] AllowedUploadExtensions =
+            { ".bmp", ".gif", ".png", ".jpg", ".jpeg", ".doc", ".xls", ".pdf", ".docx", ".xlsx", ".txt" };
+        private const int MaxUploadBytes = 10 * 1024 * 1024; // 10 MB
+
+        // Only customer / business documents may be changed here (not inspection, appeal, refusal files etc.)
+        // NOTE: full name used because "using System.Web.UI.WebControls" also defines a FileUpload type.
+        private C8.TradeLicense.Models.FileUpload GetEditableUpload(int id, out string sharePointReference)
+        {
+            sharePointReference = null;
+            var upload = db.FileUploads.Include(f => f.Document.DocumentType).FirstOrDefault(f => f.FileUploadId == id);
+            if (upload == null || upload.Document == null || upload.Document.DocumentType == null) return null;
+
+            var key = upload.Document.DocumentType.DocumentTypeKey;
+            if (key == DocumentTypeKeys.Clientdocument) sharePointReference = "Client";
+            else if (key == DocumentTypeKeys.Bussinessdocument) sharePointReference = "Business";
+            else return null;
+            return upload;
+        }
+
+        // POST: /Document/ReplaceUploaded   (called by ajax from the edit screens)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Licensing Administrator,Licensing Clerk,Licensing Manager,System Admin")]
+        public ActionResult ReplaceUploaded(int id, HttpPostedFileBase file)
+        {
+            string reference;
+            var upload = GetEditableUpload(id, out reference);
+            if (upload == null) return Json(new { success = false, message = "Document not found or cannot be changed here." });
+
+            if (file == null || file.ContentLength == 0)
+                return Json(new { success = false, message = "Please choose a file." });
+            if (file.ContentLength > MaxUploadBytes)
+                return Json(new { success = false, message = "File is too large (maximum 10 MB)." });
+
+            var ext = Path.GetExtension(file.FileName ?? "").ToLowerInvariant();
+            if (!AllowedUploadExtensions.Contains(ext))
+                return Json(new { success = false, message = "Invalid file type. Allowed: " + string.Join(", ", AllowedUploadExtensions) });
+
+            byte[] data;
+            using (var reader = new BinaryReader(file.InputStream))
+                data = reader.ReadBytes(file.ContentLength);
+
+            // same naming rule used when documents are first uploaded
+            var safeName = Regex.Replace(Path.GetFileNameWithoutExtension(file.FileName), @"[^\w\d]", "_") + ext;
+
+            SharePointDocument sp = _fileHelpers.UploadFileToSharepoint(data, safeName, reference);
+            if (sp == null || !string.IsNullOrEmpty(sp.ErrorMessage) || string.IsNullOrEmpty(sp.DocumentUrl))
+                return Json(new { success = false, message = "Upload to the document store failed. Please try again." });
+
+            var name = User.Identity.Name;
+            var user = db.Users.FirstOrDefault(u => u.Username == name);
+            upload.FileName = sp.FileName ?? safeName;
+            upload.FilePath = sp.DocumentUrl;
+            upload.Uploadeddate = DateTime.Now.ToString();
+            upload.Uploadedby = user != null ? user.Username : name;
+            upload.ModifiedByUserId = user != null ? (int?)user.UserId : null;
+            upload.ModifiedDateTime = DateTime.Now;
+            db.SaveChanges();
+
+            return Json(new { success = true, fileName = upload.FileName, filePath = upload.FilePath, uploadedDate = upload.Uploadeddate });
+        }
+
+
         // GET: /Document/Edit/5
+
         public ActionResult Edit(int? id)
         {
             if (id == null)

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -26,7 +27,7 @@ namespace C8.TradeLicense.Controllers
         {
             var statustypes = db.StatusTypes.Where(c => c.IsActive && c.IsDeleted == false);
             ViewBag.StatusTypeCount = statustypes.Count();
-            return View(statustypes.ToList());
+            return View(statustypes.ToList().ToSortedStatusTypes());
         }
 
         // GET: /StatusType/Details/5

@@ -18,11 +18,11 @@
         <table class="table">
             <tr>
                 @*<th>
-                        @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
-                    </th>*@
+            @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
+        </th>*@
                 <th>
                     @Html.DisplayNameFor(model => model.BusinessTypeName)
                 </th>
@@ -30,21 +30,22 @@
                     @Html.DisplayNameFor(model => model.BusinessTypeDescription)
                 </th>
                 @*<th>
-                        @Html.DisplayNameFor(model => model.IsActive)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.IsDeleted)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.IsLocked)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.CreatedDateTime)
-                    </th>
-                    <th>
-                        @Html.DisplayNameFor(model => model.ModifiedDateTime)
-                    </th>*@
-                <th></th>
+            @Html.DisplayNameFor(model => model.IsActive)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsDeleted)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsLocked)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CreatedDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ModifiedDateTime)
+        </th>*@
+
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
@@ -77,11 +78,33 @@
                         <td>
                             @Html.DisplayFor(modelItem => item.ModifiedDateTime)
                         </td>*@
-                    <td>
-                        @Html.ActionLink("Edit", "Edit", new { id = item.BusinessTypeId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Details", "Details", new { id = item.BusinessTypeId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Delete", "Delete", new { id = item.BusinessTypeId }, new { @class = "btn btn-outline-warning" })
-                    </td>
+                    
+                <td style="vertical-align: middle; text-align: center;">
+                    <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Actions 
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+
+                            <li>
+                                <a href="@Url.Action("Edit", new { id = item.BusinessTypeId })">
+                                    <i class="glyphicon glyphicon-pencil"></i> Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Details", new { id = item.BusinessTypeId })">
+                                    <i class="glyphicon glyphicon-list-alt"></i> Details
+                                </a>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Delete", new { id = item.BusinessTypeId })">
+                                    <i class="glyphicon glyphicon-trash"></i> Delete
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </td>
                 </tr>
             }
 

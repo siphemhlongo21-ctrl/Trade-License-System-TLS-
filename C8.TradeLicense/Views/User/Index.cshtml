@@ -19,7 +19,7 @@
             $(document).trigger("clear-alert-id.errormsg");
 
             if (criteria == null) {
-                alert("Please choose a search criteria!").addClass("error");
+                alert("Please choose a search criteria!");
             } else {
                 if (inp.length <= 0) {
                     alert("Please enter a value to search for!");
@@ -96,18 +96,18 @@
                 <th>
                     @Html.DisplayNameFor(model => model.FirstOrDefault().EmailAddress)
                 </th>
-                <th>
-                </th>
+                <th style="text-align: center;">User Actions</th>
                 <th>
                     @Html.DisplayName("Current Role")
                 </th>
-                <th></th>
+                <th style="text-align: center;">Role Actions</th>
+
             </tr>
 
             @foreach (var item in Model)
             {
                 var userAssigned = db.DepartmentContacts.Any(dc => dc.UserId == item.UserId && dc.IsActive == true && dc.IsDeleted == false);
-                
+
                 <tr>
                     <td>
                         @Html.DisplayFor(modelItem => item.FirstName)
@@ -121,70 +121,102 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.EmailAddress)
                     </td>
-                    <td>
-                        @Html.ActionLink("Edit", "Edit", new { id = item.UserId }) |
-                        @Html.ActionLink("Details", "Details", new { id = item.UserId })
-                        
-                        @if (!userAssigned)
-                        {
-                            @Html.Raw(" ")@Html.Label("|")@Html.Raw(" ")
-                            @Html.ActionLink("Delete", "Delete", new { id = item.UserId })
-                        }
-                        
-                    </td>
-                    @{
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
 
-                var identityManager = new IdentityManager();
-                var userName = item.Username;
-                var userRole = "";
+                                <li>
+                                    <a href="@Url.Action("Edit", new { id = item.UserId })" class="action-link">
+                                        <i class="glyphicon glyphicon-pencil"></i> Edit User
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.UserId })" class="action-link">
+                                        <i class="glyphicon glyphicon-list-alt"></i> User Details
+                                    </a>
+                                </li>
+                                @if (!userAssigned)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Delete", new { id = item.UserId })" class="action-link">
+                                            <i class="glyphicon glyphicon-trash"></i> Delete User
+                                        </a>
+                                    </li>
+                                }
+                                @{
 
-                if (userName != "")
-                {
-                    userRole = identityManager.UserManager.GetRoles(identityManager.CurrentUserId(userName)).FirstOrDefault();
-                    if (userRole == null)
-                    {
-                        userRole = string.Empty;
-                    }
-                }
-                else
-                {
-                    userRole = "Client";
-                }
-                    }
+                                    var identityManager = new IdentityManager();
+                                    var userName = item.Username;
+                                    var userRole = "";
+
+                                    if (userName != "")
+                                    {
+                                        userRole = identityManager.UserManager.GetRoles(identityManager.CurrentUserId(userName)).FirstOrDefault();
+                                        if (userRole == null)
+                                        {
+                                            userRole = string.Empty;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        userRole = "Client";
+                                    }
+                                }
 
                     <td>
                         @Html.DisplayName(userRole)
                     </td>
 
-                    <td>
-                        @{
-                if (userRole != "Client")
-                {
-                    if (userRole == "")
-                    {
-                        @Html.ActionLink("Add Role", "AddUserRole", new { data = item.Username })
-                    }
-                    else
-                    {
-                         @Html.ActionLink("Edit Role", "EditUserRole", new { data = item.Username })
-                       
-                         if(!userAssigned)
-                         {
-                             @Html.Raw(" ")@Html.Label("|")@Html.Raw(" ")
-                             @Html.ActionLink("Delete Role", "DeleteUserRole", new { data = item.Username })
-                         }                           
-                    }
-                }
-                        }
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                @if (userRole != "Client")
+                                {
+                                    <li class="divider"></li>
+
+                                    if (userRole == "")
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("AddUserRole", new { data = item.Username })" class="action-link">
+                                                <i class="glyphicon glyphicon-plus"></i> Add Role
+                                            </a>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("EditUserRole", new { data = item.Username })" class="action-link">
+                                                <i class="glyphicon glyphicon-tags"></i> Edit Role
+                                            </a>
+                                        </li>
+                                        if (!userAssigned)
+                                        {
+                                            <li>
+                                                <a href="@Url.Action("DeleteUserRole", new { data = item.Username })" class="action-link">
+                                                    <i class="glyphicon glyphicon-remove"></i> Delete Role
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                }
+
+                            </ul>
+                        </div>
                     </td>
                 </tr>
-            }
+    }
 
-        </table>
-        <div align="center">
-            Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
-            @Html.PagedListPager(Model, page => Url.Action("Index",
-     new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+            </table>
+            <div align="center">
+                Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+                @Html.PagedListPager(Model, page => Url.Action("Index",
+         new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+            </div>
         </div>
-    </div>
 </div>

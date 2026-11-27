@@ -136,6 +136,12 @@ namespace C8.TradeLicense.Models
         [ForeignKey("ItemTypeId")]
         public ItemType ItemType { get; set; }
 
+        [Display(Name = "Item Sub Category")]
+        public int? ItemSubCategoryId { get; set; }
+
+        [ForeignKey("ItemSubCategoryId")]
+        public virtual ItemSubCategory ItemSubCategory { get; set; }
+
         [Display(Name = "Operation Structure Type")]
         public int OperationStructureTypeId { get; set; }
         [ForeignKey("OperationStructureTypeId")]
@@ -145,8 +151,6 @@ namespace C8.TradeLicense.Models
         [ForeignKey("BusinessStatusId")]
         public Status BusinessStatus { get; set; }
 
-  
-       
-
+ 
     }
 }

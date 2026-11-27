@@ -78,11 +78,11 @@
         <table class="table">
             <tr>
                 <th>
-                   License Number
-				</th>
+                    License Number
+                </th>
                 <th>
 
-					@Html.DisplayNameFor(model => model.FirstOrDefault().Business.ProposedTradeName)
+                    @Html.DisplayNameFor(model => model.FirstOrDefault().Business.ProposedTradeName)
                 </th>
                 <th>
                     @Html.DisplayName("Client Name")
@@ -96,75 +96,86 @@
                 <th>
                     @Html.DisplayNameFor(model => model.FirstOrDefault().ApplicationDateTime)
                 </th>
-                <th></th>
+                <th>Actions </th>
             </tr>
 
             @foreach (var item in Model)
-{
+            {
 
-			<tr>
+                <tr>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.LicenseNumber)
-				</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LicenseNumber)
+                    </td>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.Business.ProposedTradeName)
-				</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Business.ProposedTradeName)
+                    </td>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.Client.Fullname)
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Client.Fullname)
 
-				</td>
+                    </td>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.LicenseType.LicenseTypeName)
-				</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LicenseType.LicenseTypeName)
+                    </td>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.Status.StatusName)
-				</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Status.StatusName)
+                    </td>
 
-				<td>
-					@Html.DisplayFor(modelItem => item.ApplicationDateTime)
-				</td>
-                @*<td>
-        @Html.ActionLink(linkText: "Inspection Responses", actionName: "ApproveLicense", controllerName: "InspectionResponse", routeValues: new { id = item.LicenseId }, htmlAttributes: new { @class = "btn btn-outline-warning" })
-    </td>*@
-                <td>
-                    @if ((User.IsInRole("Licensing Clerk")) || (User.IsInRole("System Admin")))
-                    {
-                        <a href="@Url.Action("Outstanding","InspectionRequest", new {  id = item.LicenseId  })">
-                            <i class="glyphicon glyphicon-plus" title="Add Responses"></i>
-                            <span class="sr-only">Add Responses</span>
-                        </a>
-                        @*@Html.ActionLink(linkText: "Add Responses", actionName: "Outstanding", controllerName: "InspectionRequest", routeValues: new { id = item.LicenseId }, htmlAttributes: new { @class = "btn btn-outline-warning" })*@
-                    }
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ApplicationDateTime)
+                    </td>
 
+
+                    @*<td>
+                            @Html.ActionLink(linkText: "Inspection Responses", actionName: "ApproveLicense", controllerName: "InspectionResponse", routeValues: new { id = item.LicenseId }, htmlAttributes: new { @class = "btn btn-outline-warning" })
+                        </td>*@
+                <td style="vertical-align: middle; text-align: center;">
+                    <div class="dropdown action-menu">
+                        <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Actions 
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right">
+
+                            @if (User.IsInRole("Licensing Clerk") || User.IsInRole("System Admin"))
+                            {
+                                <li>
+                                    <a href="@Url.Action("Outstanding", "InspectionRequest", new { id = item.LicenseId })">
+                                        <i class="glyphicon glyphicon-plus"></i> Add Responses
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Licensing Manager"))
+                            {
+                                <li>
+                                    <a href="@Url.Action("Details", "License", new { id = item.LicenseId })">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+                            }
+
+                            <li>
+                                <a href="@Url.Action("LicenseDocUploads", "License", new { licenseId = item.LicenseId, Screen = "LicensePendingResponses" })">
+                                    <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
                 </td>
-              
-                @if (User.IsInRole("Licensing Manager"))
-        {
-                <td>
-                    @Html.ActionLink(linkText: "Details", actionName: "Details", controllerName: "License", routeValues: new { id = item.LicenseId }, htmlAttributes: new { @class = "btn btn-outline-warning" })
-                </td>
+                    </tr>
                 }
-                <td>
-                    <a href="@Url.Action("LicenseDocUploads","License", new { licenseId = item.LicenseId ,Screen ="LicensePendingResponses" })">
-                        <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                        <span class="sr-only">Documents</span>
-                    </a>
-                </td>
-
-</tr>
-            }
 
 
-        </table>
-        <div align="center">
-            Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
-            @Html.PagedListPager(Model, page => Url.Action("LicensePendingResponses",
-     new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+            </table>
+            <div align="center">
+                Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+                @Html.PagedListPager(Model, page => Url.Action("LicensePendingResponses",
+         new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+            </div>
         </div>
-    </div>
 </div>

@@ -66,6 +66,33 @@
         .error {
             color: tomato;
         }
+        /* Steps 1-3 are view-only; step 4 (Department Details) stays editable */
+        #step1 input, #step1 select, #step1 textarea,
+        #step2 input, #step2 select, #step2 textarea,
+        #step3 input, #step3 select, #step3 textarea {
+            pointer-events: none;
+            background-color: #eee;
+        }
+
+                /* Business Details (step 2): wide text boxes */
+        #step2 input[type=text], #step2 input[type=email], #step2 input[type=tel],
+        #step2 input[type=number], #step2 select, #step2 textarea {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #step2 .form-group > div.col-md-3,
+        #step2 .form-group > div.col-md-4,
+        #step2 .form-group > div.col-md-5 {
+            width: 75% !important;
+            max-width: 75% !important;
+            flex: 0 0 75% !important;
+        }
+        /* a Code box (col-md-1) followed by a Number box keeps its row aligned */
+        #step2 .form-group > div.col-md-1 + div {
+            width: 66.6667% !important;
+            max-width: 66.6667% !important;
+            flex: 0 0 66.6667% !important;
+        }
     </style>
 </head>
 
@@ -158,7 +185,7 @@
                         <br />
                         <br />
                         <br />
-                        @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml",business)
+                        @Html.Partial("~/Views/Shared/_BusinessPartial.cshtml", business)
                         <br />
                         <br />
                         <br />
@@ -191,9 +218,10 @@
                                     <td>: @InspectionRequest.Status.StatusName</td>
                                 </tr>
                                 <tr>
-                                    <td> Comment </td>
-
-                                    <td>: @InspectionRequest.Comment</td>
+                                    <td>Comment</td>
+                                    <td>
+                                        <textarea class="form-control" rows="4" style="width:100%; max-width:100%; resize:vertical;">@InspectionRequest.Comment</textarea>
+                                    </td>
                                 </tr>
                                 @if (documentsList.Any() || documentsList != null)
                                 {
@@ -203,8 +231,8 @@
                                             <td> Document </td>
 
 
-                                               <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
-                                      
+                                            <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
+
                                         </tr>
                                     }
                                 }

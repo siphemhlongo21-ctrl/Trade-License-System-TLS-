@@ -3,29 +3,31 @@
 
 @{
     Business business = Model;
+    bool ro = ViewData["ReadOnly"] != null && (bool)ViewData["ReadOnly"];
+    object attrs = ro ? (object)new { @class = "form-control", @readonly = "readonly" } : new { @class = "form-control" };
 }
 <div>
-    <table>
-        <legend>Business Information</legend>
+    <legend>Business Information</legend>
+    <table class="info-table">
         <tr>
-            <td>Business Name </td>
-            <td>: @business.ProposedTradeName</td>
+            <td>Business Name</td>
+            <td>@Html.TextBox("BusinessName", business.ProposedTradeName, attrs)</td>
         </tr>
         <tr>
             <td>Business Address</td>
-            <td>: @business.ResidentialAddress1, @business.ResidentialAddress2, @business.ResidentialAddress3, @business.ResidentialAddressCode</td>
+            <td>@Html.TextBox("BusinessAddress", business.ResidentialAddress1, attrs)</td>
         </tr>
         <tr>
             <td>Business Telephone Number</td>
-            <td>: @business.TelephoneNumber</td>
+            <td>@Html.TextBox("BusinessTelephone", business.TelephoneNumber, attrs)</td>
         </tr>
         <tr>
-            <td>CellPhone Number</td>
-            <td>: @business.CellphoneNumber</td>
+            <td>Cellphone Number</td>
+            <td>@Html.TextBox("BusinessCellphone", business.CellphoneNumber, attrs)</td>
         </tr>
         <tr>
-            <td>Alternative CellPhone Number</td>
-            <td>: @business.AltCellphoneNumber</td>
+            <td>Alternative Cellphone Number</td>
+            <td><input type="text" class="form-control" value="@business.AltCellphoneNumber" readonly /></td>
         </tr>
     </table>
 </div>

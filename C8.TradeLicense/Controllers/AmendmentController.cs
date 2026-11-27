@@ -67,6 +67,7 @@ namespace C8.TradeLicense.Controllers
         [Authorize(Roles = "Licensing Administrator" + "," + "Licensing Clerk" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Chief Inspector")]
         public ActionResult Index()
         {
+            
             Status adminReviewStatus = _context.Status.Where(s => s.StatusKey == StatusKeys.AwaitingAdministratorReview).FirstOrDefault();
             Status chiefReviewStatus = _context.Status.Where(s => s.StatusKey == StatusKeys.AwaitingChiefReview).FirstOrDefault();
             Status managerReviewStatus = _context.Status.Where(s => s.StatusKey == StatusKeys.AwaitingManagerReview).FirstOrDefault();
@@ -100,7 +101,7 @@ namespace C8.TradeLicense.Controllers
             .ToList();
 
 
-            return View(model);
+            return View(model.ToSortedAmendments());
         }
 
         [Authorize(Roles = "Licensing Administrator" + "," + "Chief Inspector" + "," + "Licensing Manager" + "," + "System Admin")]

@@ -3,43 +3,41 @@
 
 @{
     License licence = Model;
+    string region = licence.Region != null ? licence.Region.RegionName : "";
+    string itemType = licence.ItemType != null ? licence.ItemType.ItemTypeName : "";
+    string subCategory = licence.ItemSubCategory != null ? licence.ItemSubCategory.ItemSubCategoryName : "";
+    string condition = licence.ItemCondition != null ? licence.ItemCondition.ItemConditionName : "";
+    string migrated = licence.migratedLicense == false ? "No" : "Yes";
 }
 <div>
-    <table>
-        <legend>License Information</legend>
-        <tr>
-            <td>Region </td>
-            <td>: @licence.Region.RegionName</td>
-        </tr>
-        <tr>
-            <td> Type</td>
-            <td>: @licence.ItemType.ItemTypeName</td>
-        </tr>
-        <tr>
-            <td> Item Sub-Category </td>
-            <td>: @licence.ItemSubCategory.ItemSubCategoryName
-        </tr>
-        <tr>
-            <td> Item Condition</td>
-            <td>: @licence.ItemCondition.ItemConditionName</td>
-        </tr>
-        <tr>
-            <td> Migrated License</td>
-            <td>
-                : @if (licence.migratedLicense == false)
-                {
-                    @Html.DisplayName("No")
-                }
-                else
-                {
-                    @Html.DisplayName("Yes")
-                }
-            </td>
-        </tr>
-
-
-    </table>
+    <legend>License Information</legend>
+    <div>
+       
+        <table class="info-table" style="width:90%; max-width:90%; table-layout:fixed; margin:0 auto;">
+            <colgroup>
+                <col style="width:25%" />
+                <col style="width:75%" />
+            </colgroup>
+            <tr>
+                <td>Region</td>
+                <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@region" readonly /></td>
+            </tr>
+            <tr>
+                <td>Item Type</td>
+                <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@itemType" readonly /></td>
+            </tr>
+            <tr>
+                <td>Item Sub-Category</td>
+                <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@subCategory" readonly title="@subCategory" /></td>
+            </tr>
+            <tr>
+                <td>Item Condition</td>
+                <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@condition" readonly /></td>
+            </tr>
+            <tr>
+                <td>Migrated License</td>
+                <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@migrated" readonly /></td>
+            </tr>
+        </table>
+    </div>
 </div>
-
-
-

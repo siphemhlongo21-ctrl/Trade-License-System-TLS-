@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using System.Data.Entity.Infrastructure;
@@ -39,7 +40,7 @@ namespace C8.TradeLicense.Controllers
             var titledeedtypes = db.TitleDeedTypes.Include(t => t.CreatedByUser).Include(t => t.ModifiedByUser)
                 .Where(t => t.IsActive && t.IsDeleted == false);
             ViewBag.TitleDeedCount = titledeedtypes.Count();
-            return View(titledeedtypes.ToList()); // where clause to return the records that IsDeleted!=true 
+            return View(titledeedtypes.ToList().TitleDeedTypes()); // where clause to return the records that IsDeleted!=true 
         }
 
         // GET: /TitleDeedType/Details/5

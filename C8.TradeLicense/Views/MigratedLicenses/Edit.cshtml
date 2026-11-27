@@ -355,7 +355,7 @@
                                 <div class="form-group">
                                     @Html.LabelFor(model => model.MigratedClient.CellphoneNumber, new { @class = "control-label col-md-2 required-field " })
                                     <div class="col-md-3">
-                                        @Html.TextBoxFor(model => model.MigratedClient.CellphoneNumber, new { @class = "form-control", @id = "CellphoneNumber", MinLength = 10, @onkeypress = "return blockSpecialCharandnums(event)", @required = "required", onchange = "emailnotreq(this)" })
+                                        @Html.TextBoxFor(model => model.MigratedClient.CellphoneNumber, new { @class = "form-control", @id = "CellphoneNumber", MinLength = 10, @onkeypress = "return blockSpecialCharandnums(event)", @required = "required"})
                                         @Html.ValidationMessageFor(model => model.MigratedClient.CellphoneNumber)
                                     </div>
 
@@ -839,16 +839,6 @@
     <script src="~/Scripts/jquery-steps.js"></script>
 
     <script type="text/javascript">
-        function emailnotreq(element) {
-            if (element.value.length > 5) {
-                document.getElementById("EmailAddress").required = false;
-                document.getElementById("lblEmailAddress").className = "control-label col-md-2";
-            }
-            else {
-                document.getElementById("EmailAddress").required = true;
-                document.getElementById("lblEmailAddress").className = "control-label col-md-2 required-field";
-            }
-        }
         function ValidateRSAIDNo() {
                                             try {
                                                 var id = document.getElementById("IdentityOrPassportNumber").value;
@@ -1009,7 +999,6 @@
             $("#newemployee").hide();
             $("#EmployeeTable").hide();
 
-            emailnotreq(document.getElementById("CellphoneNumber"));
             $("#BusinessDetailsisSame").val("false");
             $("#CustomerDetailsisSame").val("false");
                                             var currentItemType = $("#ddlItemTypeName option:selected").text();
@@ -1018,11 +1007,11 @@
                 $("#fingerprint_verification").hide();
                                             }
 
-                                            var jsonOustandingDocumentList = '@Html.Raw(Json.Encode(Model.ClientOustandingDocuments))';
-                                            var outstandingDocuments = JSON.parse(jsonOustandingDocumentList);
+                                            @*var jsonOustandingDocumentList = '@Html.Raw(Json.Encode(Model.ClientOustandingDocuments))';
+                                            var outstandingDocuments = JSON.parse(jsonOustandingDocumentList);*@
                                             var groupList = [];
 
-            $.each(outstandingDocuments, function (index, value) {
+            $.each(Model.ClientOustandingDocuments, function (index, value) {
                 groupList.push('<li>' + value.DocumentName + '</li>');
                                             });
 

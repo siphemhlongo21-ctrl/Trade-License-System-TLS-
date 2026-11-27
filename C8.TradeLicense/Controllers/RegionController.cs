@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -33,7 +34,7 @@ namespace C8.TradeLicense.Controllers
         {
             var regions = db.Regions.Include(r => r.CreatedByUser).Include(r => r.ModifiedByUser).Where(r => r.IsActive && r.IsDeleted == false);
             ViewBag.RegionCount = regions.Count();
-            return View(regions.ToList());
+            return View(regions.ToList().ToSortedRegions());
         }
 
         // GET: /Region/Details/5

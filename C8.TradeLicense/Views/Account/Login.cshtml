@@ -131,3 +131,32 @@
 
 </body>
 </html>
+<!--keep login Username and Password (Fixed bug) labels visible when the browser autofills-->
+<style>
+    .pmd-textfield-floating-label:has(input:-webkit-autofill) > label {
+        transform: translateY(0);
+        font-size: .875rem;
+        color: rgba(23,31,35,.64);
+    }
+    .pmd-textfield-floating-label > input:-webkit-autofill ~ .pmd-textfield-focused { transform: scaleX(0); }
+</style>
+<script>
+    (function () {
+        function sync() {
+            var boxes = document.querySelectorAll('.pmd-textfield-floating-label');
+            for (var i = 0; i < boxes.length; i++) {
+                var input = boxes[i].querySelector('input');
+                if (!input) { continue; }
+                var filled = input.value !== '';
+                try { filled = filled || input.matches(':-webkit-autofill'); } catch (e) { }
+                if (filled) { boxes[i].classList.add('pmd-textfield-floating-label-completed'); }
+            }
+        }
+        document.addEventListener('input', sync, true);
+        document.addEventListener('change', sync, true);
+        window.addEventListener('load', function () {
+            sync();
+            var n = 0, t = setInterval(function () { sync(); if (++n >= 20) { clearInterval(t); } }, 150);
+        });
+    })();
+</script>

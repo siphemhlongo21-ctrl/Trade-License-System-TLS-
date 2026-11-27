@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -29,7 +30,7 @@ namespace C8.TradeLicense.Controllers
         {
             var operationStructureTypes = db.OperationStructureTypes.Where(o => o.IsActive && o.IsDeleted == false);
             ViewBag.OperationTypeCount = operationStructureTypes.Count();
-            return View(operationStructureTypes.ToList());
+            return View(operationStructureTypes.ToList().ToSortedOperationStructureTypes());
         }
 
         // GET: /OperationStructureType/Details/5

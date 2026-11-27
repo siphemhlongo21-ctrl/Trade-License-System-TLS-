@@ -4,47 +4,45 @@
     var InspectiondocumentsList = (IEnumerable<FileUpload>)ViewData["inspectionUploadList"];
     var DepartmentContact = (DepartmentContact)ViewData["DepartmentContactdata"];
 
+    string department = InspectionRequests != null && InspectionRequests.Department != null ? InspectionRequests.Department.DepartmentName : "";
+    string status = InspectionRequests != null && InspectionRequests.Status != null ? InspectionRequests.Status.StatusName : "";
+    string comment = InspectionRequests != null ? InspectionRequests.Comment : "";
+    string inspector = DepartmentContact != null && DepartmentContact.User != null ? DepartmentContact.User.FullName : "";
 }
 <div>
-    <table>
-        <legend>Department Information</legend>
+    <legend>Department Information</legend>
+    <table class="info-table" style="width:100%; max-width:100%; table-layout:fixed;">
+        <colgroup>
+            <col style="width:25%" />
+            <col style="width:75%" />
+        </colgroup>
         <tr>
-            <td>Deparment </td>
-            <td>: @InspectionRequests.Department.DepartmentName</td>
+            <td>Department</td>
+            <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@department" readonly /></td>
         </tr>
         <tr>
-            <td> Status</td>
-            <td>: @InspectionRequests.Status.StatusName</td>
+            <td>Status</td>
+            <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@status" readonly /></td>
         </tr>
         <tr>
-            <td> Comment </td>
-
-            <td>: @InspectionRequests.Comment</td>
+            <td>Comment</td>
+            <td><textarea class="form-control" rows="3" style="width:100%; max-width:100%;" readonly>@comment</textarea></td>
         </tr>
-        @if (InspectiondocumentsList.Any() || InspectiondocumentsList != null)
+        @if (InspectiondocumentsList != null && InspectiondocumentsList.Any())
         {
             foreach (var item in InspectiondocumentsList)
             {
                 <tr>
-                    <td> Document </td>
-
-
-                       <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
-                    @*<td style="padding-right: 10px">@item.CreatedDateTime</td>*@
+                    <td>Document</td>
+                    <td style="padding-right: 10px">
+                        <a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a>
+                    </td>
                 </tr>
             }
         }
         <tr>
-            <td> Inspector</td>
-            <td>
-
-                : @DepartmentContact.User.FullName
-            </td>
+            <td>Inspector</td>
+            <td><input type="text" class="form-control" style="width:100%; max-width:100%;" value="@inspector" readonly /></td>
         </tr>
-
-
     </table>
 </div>
-
-
-

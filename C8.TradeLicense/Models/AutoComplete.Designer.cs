@@ -1,4 +1,4 @@
-// T4 code generation is enabled for model 'C:\Users\YOUR_USER\source\repos\TLS\C8.TradeLicense\Models\AutoComplete.edmx'. 
+﻿// T4 code generation is enabled for model 'C:\Users\lebohang.motloung\source\repos\TLS\C8.TradeLicense\Models\AutoComplete.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

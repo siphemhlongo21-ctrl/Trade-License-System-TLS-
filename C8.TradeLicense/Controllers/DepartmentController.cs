@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using Microsoft.AspNet.Identity;
@@ -40,6 +41,7 @@ namespace C8.TradeLicense.Controllers
             {
                 //TG20150309a.
                 //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -68,15 +70,15 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "DepartmentName":
                             //Search by department name
-                            departments = departments.Where(d => d.DepartmentName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            departments = departments.Where(d => d.DepartmentName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "DepartmentKey":
                             //Search by department key
-                            departments = departments.Where(d => d.DepartmentKey.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            departments = departments.Where(d => d.DepartmentKey.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "Region":
                             //Search by department region
-                            departments = departments.Where(d => d.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            departments = departments.Where(d => d.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         default:
                             departments = departments.ToList();
@@ -91,9 +93,9 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 int pageNumber = page ?? 1;
-                int pageSize = 5;
+                int pageSize = 10;
                 ViewBag.DepartmentCount = departments.ToList().Count;
-                return View(departments.ToPagedList(pageNumber, pageSize));
+                return View(departments.ToSortedDepartments().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {

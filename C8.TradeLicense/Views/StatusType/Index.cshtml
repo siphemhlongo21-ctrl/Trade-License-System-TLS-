@@ -9,7 +9,19 @@
 @*<p>
     @Html.ActionLink("Create New", "Create")
 </p>*@
+<style>
+    .dropdown-menu > li > a.action-link:hover,
+    .dropdown-menu > li > a.action-link:focus {
+        background-color: #ff5540;
+        color: white !important;
+        text-decoration: none;
+    }
 
+        .dropdown-menu > li > a.action-link:hover i,
+        .dropdown-menu > li > a.action-link:focus i {
+            color: white !important;
+        }
+</style>
 <div class="panel panel-default">
     <div class="panel-heading">
         <h3 class="panel-title">Status Types - <span class="badge">@ViewBag.StatusTypeCount</span></h3>
@@ -24,27 +36,27 @@
                     @Html.DisplayNameFor(model => model.StatusTypeDescription)
                 </th>
                 @*   <th>
-                    @Html.DisplayNameFor(model => model.IsActive)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.IsDeleted)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.IsLocked)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CreatedDateTime)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.ModifiedDateTime)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
-                </th>*@
-                <th></th>
+            @Html.DisplayNameFor(model => model.IsActive)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsDeleted)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.IsLocked)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CreatedDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ModifiedDateTime)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CreatedByUser.FirstName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ModifiedByUser.FirstName)
+        </th>*@
+                <th style="text-align: center;">Actions</th>
             </tr>
 
             @foreach (var item in Model)
@@ -58,30 +70,45 @@
                         @Html.DisplayFor(modelItem => item.StatusTypeDescription)
                     </td>
                     @*      <td>
-                        @Html.DisplayFor(modelItem => item.IsActive)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.IsDeleted)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.IsLocked)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.CreatedDateTime)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.ModifiedDateTime)
-                    </td>
-                     <td>
-                        @Html.DisplayFor(modelItem => item.CreatedByUser.FirstName)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.ModifiedByUser.FirstName)
-                    </td>*@
-                    <td>
-                        @Html.ActionLink("Edit", "Edit", new { id = item.StatusTypeId }, new { @class = "btn btn-outline-warning" }) |
-                        @Html.ActionLink("Details", "Details", new { id = item.StatusTypeId }, new { @class = "btn btn-outline-warning" }) |
-                        @*@Html.ActionLink("Delete", "Delete", new { id = item.StatusTypeId }, new { @class = "btn btn-outline-warning" })*@
+            @Html.DisplayFor(modelItem => item.IsActive)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.IsDeleted)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.IsLocked)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.CreatedDateTime)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.ModifiedDateTime)
+        </td>
+         <td>
+            @Html.DisplayFor(modelItem => item.CreatedByUser.FirstName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.ModifiedByUser.FirstName)
+        </td>*@
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                <li>
+                                    <a href="@Url.Action("Edit", new { id = item.StatusTypeId })" class="action-link">
+                                        <i class="glyphicon glyphicon-pencil"></i> Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.StatusTypeId })" class="action-link">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }

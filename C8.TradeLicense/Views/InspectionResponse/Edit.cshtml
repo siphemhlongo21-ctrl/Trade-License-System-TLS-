@@ -389,7 +389,7 @@
                             <div class="form-group">
                                 @Html.LabelFor(model => model.InspectionDateTime, new { @class = "control-label col-md-2 required-field" })
                                 <div class="col-md-10">
-                                    @Html.TextBoxFor(model => model.InspectionDateTime, new { @class = "form-control", @id = "datetimepicker", @required = "required" })
+                                    @Html.TextBoxFor(model => model.InspectionDateTime, new { @class = "form-control", @id = "datetimepicker", @readonly = "readonly" })
                                     @Html.ValidationMessageFor(model => model.InspectionDateTime)
                                 </div>
 

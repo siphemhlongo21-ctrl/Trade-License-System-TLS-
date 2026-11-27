@@ -1,6 +1,7 @@
 ﻿@using C8.TradeLicense.DataAccessLayer
 @model IEnumerable<C8.TradeLicense.Models.License>
 @using C8.TradeLicense.Models
+@using System.Linq
 
 @{
     Layout = null;
@@ -8,10 +9,16 @@
     var Manager = (IEnumerable<BusinessManger>)ViewData["Manager"];
     var business = (Business)ViewData["Business"];
     var license = (License)ViewData["License"];
+    var licenseQrCodePath = ViewData["LicenseQrCodePath"] as string;
     var conditions = (IEnumerable<LicenseApplicationConditions>)ViewData["Conditions"] ?? Enumerable.Empty<LicenseApplicationConditions>();
 
     int totalConditions = conditions.Count();
-    int displayed = Math.Min(9, totalConditions);
+    string licenseQrDataUri = ViewData["LicenseQrDataUri"] as string;
+    int conditionsToPrint = totalConditions > 20 ? 20 : totalConditions;
+    var conditionsToShow = conditions
+        .OrderBy(condition => condition.LicenseApplicationConditionsId)
+        .Take(conditionsToPrint)
+        .ToList();
 
 
 
@@ -39,7 +46,7 @@
 <style>
     @@page {
         size: A4 portrait !important;
-        margin: 10mm !important;
+        margin: 0 !important;
     }
 
     * {
@@ -47,60 +54,76 @@
     }
 
     body {
-        font-family: "Times New Roman", Times, serif;
-        font-size: 7.5pt !important;
-        /*        font-size: 15pt !important;*/
-        line-height: 1.4 !important;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11pt !important;
+        line-height: 1.2 !important;
         color: #000;
         margin: 0;
         padding: 0;
     }
 
-    .container {
-        width: 100% !important;
-        position: relative;
+    html, body {
+        height: 268mm;
+        max-height: 268mm;
+        overflow: hidden;
     }
 
-    /* ==================== FIXED HEADER & FOOTER ==================== */
+    .page-frame {
+        width: 100%;
+        height: 262mm;
+        border-collapse: collapse;
+    }
+
+    .page-body {
+        vertical-align: top;
+        padding: 0 !important;
+    }
+
+    .page-footer {
+        vertical-align: top;
+        padding: 24mm 0 0 0 !important;
+    }
+
     .header {
-        position: fixed;
-        top: 0;
-        left: 10mm;
-        right: 10mm;
-        background: white;
-        z-index: 100;
+        height: auto;
+        max-height: 36mm;
+        overflow: hidden;
+    }
+
+    .header table {
+        margin-bottom: 2px !important;
     }
 
     .footer {
-        position: fixed;
-        bottom: 0;
-        left: 10mm;
-        right: 10mm;
-        background: white;
-        z-index: 100;
-        padding-bottom: 15px;
+        width: 100%;
+        height: auto;
+        background: #fff;
+        padding-top: 0;
+    }
+
+    .footer td {
+        padding: 0;
     }
 
     .main-content {
-        margin-top: 200px;        /* Gap after header */
-        margin-bottom: 350px;    /* Important: Space reserved for footer */
-        padding-left: 8px;
-        padding-right: 8px;
+        height: auto;
+        overflow: visible;
+        padding-left: 4px;
+        padding-right: 4px;
     }
 
     .logo {
-        height: 140px;
+        height: 88px;
     }
 
     .license-type-box {
         border: 3px solid #000;
-        height: 85px;
         text-align: center;
         vertical-align: middle;
-        font-size: 14pt !important;
+        font-size: 12pt !important;
         font-weight: bold;
-        padding: 10px;
-        line-height: 1.3;
+        padding: 6px;
+        line-height: 1.2;
     }
 
     table {
@@ -110,53 +133,94 @@
     }
 
     td {
-        padding: 8px 10px;
+        padding: 3px 6px;
         vertical-align: top;
     }
 
     .label {
         width: 35%;
         font-weight: bold;
-        font-size: 7.5pt !important;
+        font-size: 11pt !important;
     }
 
     .value {
         font-weight: normal;
-        font-size: 7.5pt !important;
+        font-size: 11pt !important;
     }
 
     .conditions-title {
-        font-size: 10pt;
+        font-size: 11pt;
         font-weight: bold;
         text-decoration: underline;
-        margin: 30px 0 12px 0;
+        margin: 2px 0 2px 0;
     }
 
-    .condition-item {
-        margin: 6px 0;
-       
-    }
-
-    /* Fixed height for conditions area */
-    .conditions-box {
-        min-height: 210px; 
-        border: 1px solid #ccc;
-        padding: 10px 12px;
+    .conditions-frame {
+        height: 90mm;
+        max-height: 90mm;
+        border: 1px solid #000;
         background: #fff;
-        font-size: 8.5pt;
+        overflow: visible;
+    }
+
+    .conditions-clip {
+        height: 89mm;
+        max-height: 89mm;
+        overflow: hidden;
+    }
+
+    .conditions-box {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        background: #fff;
+    }
+
+    .conditions-box td.condition-number {
+        width: 8mm;
+        vertical-align: top;
+        text-align: right;
+        font-weight: bold;
+        white-space: nowrap;
+        padding: 0.35mm 1.5mm 0.35mm 1.5mm;
+        font-size: 7.5pt !important;
+        line-height: 1.15 !important;
+        border: none;
+    }
+
+    .conditions-box td.condition-text {
+        vertical-align: top;
+        padding: 0.35mm 2mm 0.35mm 0;
+        font-size: 7.5pt !important;
+        font-weight: normal;
+        line-height: 1.15 !important;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        border: none;
+    }
+
+    .conditions-box td.conditions-more {
+        vertical-align: top;
+        padding: 0.6mm 1.5mm 0.4mm 1.5mm;
+        font-size: 8pt !important;
+        font-weight: bold;
+        line-height: 1.15 !important;
+        border: none;
     }
 </style>
 
-<div class="container">
+<table class="page-frame">
+    <tr>
+        <td class="page-body">
 
     <!-- ==================== FIXED HEADER ==================== -->
     <div class="header">
-        <table style="width:100%; margin-bottom:15px; border-collapse:collapse;">
+        <table style="width:100%; margin-bottom:10px; border-collapse:collapse;">
             <tr>
-                <td style="vertical-align:bottom; padding:0;">
+                <td style="width:150px; vertical-align:middle; padding:0;">
                     <img src="@Url.Content("~/content/themes/base/images/eThekwiniLogo.png")" class="logo" />
                 </td>
-                <td style="vertical-align:bottom; padding:0 0 0 8px;">
+                <td style="vertical-align:middle; padding:0 8px;">
                     <div style="text-align:right; margin-bottom:8px;">
                         <div style="font-size:20px; font-weight:bold;">LICENSING AUTHORITY</div>
                         <div style="font-size:14px;">Certificate issued in terms of the Accommodation Establishment Bylaw, 1993</div>
@@ -173,7 +237,7 @@
             </tr>
         </table>
 
-        <table style="width: 100%; font-size: 8pt; border-collapse: collapse;">
+        <table style="width: 100%; font-size: 11pt; border-collapse: collapse;">
             <tr>
                 <td style="font-weight:bold; ">
                     BUSINESS LICENSE NO: @license.LicenseNumber.ToUpper()
@@ -196,7 +260,7 @@
         {
             <table>
                 <tr><td class="label">LICENSE HOLDER:</td><td class="value">@license.Client.Fullname.ToUpper()</td></tr>
-                <tr><td class="label">IDENTITY NUMBER:</td><td class="value">@MaskIdentityNumber(license.Client.IdentityOrPassportNumber.ToUpper())</td></tr>
+                <tr><td class="label">IDENTITY NUMBER:</td><td class="value">@MaskIdentityNumber(license.Client.IdentityOrPassportNumber)</td></tr>
             </table>
         }
         else
@@ -242,82 +306,101 @@
 
         <!-- CONDITIONS - Fixed Height Area -->
         <div class="conditions-title">CONDITIONS:</div>
-        <div class="conditions-box">
-
-            @{ int count = 1; }
-
-            @foreach (var item in conditions.Take(9))
-            {
-                <div class="condition-item">
-                    <b>@count.</b> @item.ConditionName
-                </div>
-                count++;
-            }
-
-            @if (totalConditions > 9)
-            {
-                <div class="condition-item" style="margin-top:12px; font-style:italic;">
-                    <b>(and @(totalConditions - 9) more conditions apply)</b>
-                </div>
-            }
-        </div>
-
-    </div>
-
-    <!-- ==================== FIXED FOOTER ==================== -->
-    <div class="footer">
-        <div>
-            <div style="margin-bottom:10px;">____________________</div>
-            <div style="font-weight:bold;">LICENSING AUTHORITY</div>
-            <div style="margin-top:5px;">
-                Date of issue: @license.LicenseIssueDateTime.Value.ToString("yyyy-MM-dd")
+        <div class="conditions-frame">
+            <div class="conditions-clip">
+            <table class="conditions-box">
+                @if (conditionsToShow.Count == 0)
+                {
+                    <tr>
+                        <td>&nbsp;</td>
+                    </tr>
+                }
+                @for (int conditionIndex = 0; conditionIndex < conditionsToShow.Count; conditionIndex++)
+                {
+                    <tr>
+                        <td class="condition-number">@(conditionIndex + 1)<text>.</text></td>
+                        <td class="condition-text">@conditionsToShow[conditionIndex].ConditionName</td>
+                    </tr>
+                }
+                @if (totalConditions > 20)
+                {
+                    int furtherConditions = totalConditions - 20;
+                    <tr>
+                        <td class="conditions-more" colspan="2">
+                            Plus @furtherConditions further @(furtherConditions == 1 ? "condition applies" : "conditions apply").
+                            The full list is held by the Licensing Authority under this license number.
+                        </td>
+                    </tr>
+                }
+            </table>
             </div>
         </div>
 
-        <div style="margin-top:40px; font-weight:bold;">
+    </div>
+        </td>
+    </tr>
+    <tr>
+        <td class="page-footer">
+
+    <!-- ==================== FIXED FOOTER ==================== -->
+    <div class="footer">
+        <table style="width:100%; border-collapse:collapse; margin:0;">
+            <tr>
+                <td style="vertical-align:top; padding:0;">
+                    <div>____________________</div>
+                    <div style="font-weight:bold;">LICENSING AUTHORITY</div>
+                    <div style="margin-top:2px;">
+                        Date of issue: @license.LicenseIssueDateTime.Value.ToString("yyyy-MM-dd")
+                    </div>
+                </td>
+                <td style="width:36mm; text-align:right; vertical-align:top; padding:0;">
+                    @if (!string.IsNullOrEmpty(licenseQrDataUri))
+                    {
+                        <img src="@licenseQrDataUri" alt="License QR code" style="width:28mm; height:28mm; border-radius:4mm;" />
+                    }
+                </td>
+            </tr>
+        </table>
+
+        <div style="margin-top:1px; font-weight:bold; font-size:6.5pt;">
             Terms And Conditions Apply:
         </div>
 
-        <table style="width:100%; font-size:7.5pt; margin-top:15px; border-collapse:collapse;">
+        <table style="width:100%; font-size:6pt; line-height:1.05; margin-top:1px; border-collapse:collapse;">
             <tr>
-                <td style="width:50%; vertical-align:top; padding-right:25px;">
-                    <div style="font-weight:bold; margin-bottom:10px;">Renewal of a Business License</div>
-                    <div style="margin-bottom:12px;">1. A license holder must, at least 60 days prior to the expiry of the license apply to the Municipality on the prescribed form.</div>
+                <td style="width:50%; vertical-align:top; padding:0 8px 0 0;">
+                    <div style="font-weight:bold; margin-bottom:2px;">Renewal of a Business License</div>
+                    <div style="margin-bottom:2px;">1. A license holder must, at least 60 days prior to the expiry of the license apply to the Municipality on the prescribed form.</div>
                     <div>2. Failure to renew the license will result in your license being lapsed and liable for prosecution.</div>
                 </td>
-                <td style="width:50%; vertical-align:top; padding-left:25px;">
-                    <div style="font-weight:bold; margin-bottom:10px;">COMPLIANCE WITH OTHER LAWS:</div>
-                    <div style="font-weight:bold; margin-bottom:10px;">Transfer of business license to third party:</div>
+                <td style="width:50%; vertical-align:top; padding:0 0 0 8px;">
+                    <div style="font-weight:bold; margin-bottom:2px;">COMPLIANCE WITH OTHER LAWS:</div>
+                    <div style="font-weight:bold; margin-bottom:2px;">Transfer of business license to third party:</div>
                     <div>A license holder who intends to sell their business and transfer the business license to another person must, pursuant to such sale, transfer the business license within 60 days.</div>
                 </td>
             </tr>
         </table>
     </div>
-
+        </td>
+    </tr>
+</table>
 
     @functions {
         string MaskIdentityNumber(string id)
         {
             if (string.IsNullOrEmpty(id))
                 return "N/A";
-
             string clean = id.Trim().ToUpper();
-
             if (clean.Length <= 5)
                 return clean;
-
             string firstTwo = clean.Substring(0, 2);
             string lastThree = clean.Substring(clean.Length - 3);
             int middleLength = clean.Length - 5;
-
             string masked = "";
             for (int i = 0; i < middleLength; i++)
             {
                 masked += "X";
             }
-
             return firstTwo + masked + lastThree;
         }
     }
-
-</div>

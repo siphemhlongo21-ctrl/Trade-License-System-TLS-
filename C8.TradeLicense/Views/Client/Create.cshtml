@@ -1,4 +1,4 @@
-@using C8.TradeLicense.DataAccessLayer
+﻿@using C8.TradeLicense.DataAccessLayer
 @using C8.TradeLicense.Models
 @using C8.TradeLicense.Keys;
 @model C8.TradeLicense.Models.Client
@@ -94,6 +94,8 @@
         /* add padding to account for vertical scrollbar */
         padding-right: 20px;
     }
+
+
 </style>
 
 @*<div class="alert alert-warning" id="documentAlert" style="display: none;">
@@ -686,7 +688,7 @@
                         <div class="form-group" id="PostCodeOfPdiv">
                             @Html.LabelFor(model => model.PostalAddressCode, new { @class = "control-label col-md-2 required-field" })
 
-                            <div class="col-md-2">
+                            <div class="col-md-1">
                                 @Html.TextBoxFor(model => model.PostalAddressCode, new 
                            { @placeholder = "Postal Code:", 
                                @class = "form-control",
@@ -751,7 +753,7 @@
                             @Html.LabelFor(model => model.ResidentialAddressCode,
                                 new { @class = "control-label col-md-2 required-field" })
 
-                            <div class="col-md-2">
+                            <div class="col-md-1">
 
                                 @Html.TextBoxFor(model => model.ResidentialAddressCode,
                                     new
@@ -832,14 +834,16 @@
                             <div class="col-md-3">
 
                                 @Html.TextBoxFor(model => model.EmailAddress,
-                                    new
-                                    {
-                                        @class = "form-control",
-                                        @type = "email",
-                                        @required = "required"
-                                    })
+                                new
+                                {
+                                @class = "form-control",
+                                @type = "email",
+                                @required = "required",
 
-                                @Html.ValidationMessageFor(model => model.EmailAddress)
+                                data_val = "true",
+                                data_val_regex = "Please enter a valid email address, e.g. name@example.com",
+                                data_val_regex_pattern = @"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$"
+                                })      
 
                             </div>
 
@@ -1096,55 +1100,63 @@
 
 <script>
 
-    var form = $("#clientInfo-form");
-    form.children("div").steps({
+var form = $("#clientInfo-form");
+form.children("div").steps({
 
-        onFinish: function () {
+    onFinish: function () {
 
-            $('#ResidentialAddress1').prop("disabled", false);
-            $('#ResidentialAddress2').prop("disabled", false);
-            $('#ResidentialAddress3').prop("disabled", false);
-            $('#ResidentialAddressCode').prop("disabled", false);
+        $('#ResidentialAddress1').prop("disabled", false);
+        $('#ResidentialAddress2').prop("disabled", false);
+        $('#ResidentialAddress3').prop("disabled", false);
+        $('#ResidentialAddressCode').prop("disabled", false);
 
-
-            var IdentityDoc = $("#UploadTable #identity_document #file").val();
-            var landloadDoc = $("#UploadTable #landlord_consent #file").val();
-            var consetDoc = $("#UploadTable #town_planning_consent #file").val();
-            var telephone = $("#TelephoneNumber").val();
-            var telephonecode = $("#TelephoneNumberCode").val();
-            if (telephone == "" || telephonecode == "") {
-                $("#TelephoneNumber").val("");
-                $("#TelephoneNumberCode").val("");
-            }
-
-            var telephone1 = $("#FaxNumber").val();
-            var telephonecode1 = $("#FaxNumbercode").val();
-            if (telephone1 == "" || telephonecode1 == "") {
-                $("#FaxNumber").val("");
-                $("#FaxNumbercode").val("");
-            }
-            if (IdentityDoc.length != 0 && landloadDoc.length != 0 && consetDoc.length != 0) {
-                initLoadHoldOn("Saving Customer..Please Wait");
-                $("#clientInfo-form").submit();
-            } else {
-                alert("Please make sure that all required documents are uploaded");
-            }
-
-
-        },
-        onChange: function (event, currentIndex, newIndex) {
-            //submit(currentIndex, newIndex)
-
-            if (newIndex < currentIndex) {
-                return true;
-            }
-            form.validate().settings.ignore = ":disabled,:hidden";
-            return form.valid();
-
+        var IdentityDoc = $("#UploadTable #identity_document #file").val();
+        var landloadDoc = $("#UploadTable #landlord_consent #file").val();
+        var consetDoc = $("#UploadTable #town_planning_consent #file").val();
+        var telephone = $("#TelephoneNumber").val();
+        var telephonecode = $("#TelephoneNumberCode").val();
+        if (telephone == "" || telephonecode == "") {
+            $("#TelephoneNumber").val("");
+            $("#TelephoneNumberCode").val("");
         }
-    });
 
-    $("table").addClass("table table-bordered")
+        var telephone1 = $("#FaxNumber").val();
+        var telephonecode1 = $("#FaxNumbercode").val();
+        if (telephone1 == "" || telephonecode1 == "") {
+            $("#FaxNumber").val("");
+            $("#FaxNumbercode").val("");
+        }
+        if (IdentityDoc.length != 0 && landloadDoc.length != 0 && consetDoc.length != 0) {
+            initLoadHoldOn("Saving Customer..Please Wait");
+            $("#clientInfo-form").submit();
+        } else {
+            alert("Please make sure that all required documents are uploaded");
+        }
+    },
+    onChange: function (event, currentIndex, newIndex) {
+        //submit(currentIndex, newIndex)
+
+        if (newIndex < currentIndex) {
+            return true;
+        }
+        form.validate().settings.ignore = ":disabled,:hidden";
+        var valid = form.valid();
+
+        // Email must be a full address. \x40 is the at sign (Razor reads a literal one as code).
+        var emailBox = $("#EmailAddress");
+        if (valid && emailBox.length && emailBox.is(":visible")) {
+            var email = $.trim(emailBox.val());
+            if (!/^[^\x40\s]+\x40[^\x40\s]+\.[A-Za-z]{2,}$/.test(email)) {
+                form.validate().showErrors({ "EmailAddress": email === "" ? "Email Address is required" : "Invalid Email Address" });
+                emailBox.focus();
+                return false;
+            }
+        }
+        return valid;
+    }
+});
+
+$("table").addClass("table table-bordered")
 
 
 
@@ -1260,9 +1272,6 @@
 
 
                 }
-
-
-
 
 
             });

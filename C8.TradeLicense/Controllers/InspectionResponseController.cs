@@ -94,7 +94,7 @@ namespace C8.TradeLicense.Controllers
 
         #region InspectionResponse Index
         // GET: /InspectionResponse/
-        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "Licensing Manager" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk" + "," + "Department Manager")]
         public ActionResult Index(string currentFilter, string searchCriteria, string selectedSearch, string inputSearch, string Filter_Value, int? page)
         {
             Initialise();
@@ -108,6 +108,7 @@ namespace C8.TradeLicense.Controllers
                 {
                     //TG20150309a.
                     //Resolved Paging issue by retaining search criteria's
+                    inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                     if (inputSearch != null)
                     {
                         page = 1;
@@ -177,17 +178,19 @@ namespace C8.TradeLicense.Controllers
                             {
                                 case "ClientName":
                                     //Search by client name
-                                    inspectionresponses = inspectionresponses.Where(i => (i.License.Client.Name.ToLower() + " " + i.License.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                                    inspectionresponses = inspectionresponses.Where(i => (i.License.Client.Name + " " + i.License.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                                     break;
                                 case "BusinessName":
                                     //Search by business name
-                                    inspectionresponses = inspectionresponses.Where(i => i.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                                    inspectionresponses = inspectionresponses.Where(i => i.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                                     break;
                                 default:
                                     inspectionresponses = inspectionresponses.ToList();
                                     break;
                             }
                         }
+
+                        inspectionresponses = inspectionresponses.InspectionRequests().ToList();
 
                         // LM.20141110a - Set parameters for paging
                         if (Request.HttpMethod != "GET")
@@ -196,7 +199,7 @@ namespace C8.TradeLicense.Controllers
                         }
 
                         int pageNumber = page ?? 1;
-                        int pageSize = 5;
+                        int pageSize = 10;
 
                         LicenseApplicationDetails licenseApplicationDetails = new LicenseApplicationDetails();
                         licenseApplicationDetails.CurrentFilter = inputSearch;
@@ -204,7 +207,7 @@ namespace C8.TradeLicense.Controllers
                         licenseApplicationDetails.IsPrincipal = userIsPrincipal;
                         licenseApplicationDetails.InspectionRequests = inspectionresponses;
 
-                        IPagedList<InspectionRequest> ipagedInspection = inspectionresponses.ToPagedList(pageNumber, pageSize);
+                        IPagedList<InspectionRequest> ipagedInspection = inspectionresponses.InspectionRequests().ToPagedList(pageNumber, pageSize);
                         licenseApplicationDetails.IPagedInspection = ipagedInspection;
 
 
@@ -262,7 +265,7 @@ namespace C8.TradeLicense.Controllers
 
         #region InspectionResponse Create(GET)
         // GET: /InspectionResponse/Create
-        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk" + "," + "Department Manager")]
         public ActionResult Create(int? id)
         {
             try
@@ -310,13 +313,16 @@ namespace C8.TradeLicense.Controllers
                 {
                     InspectionResponse InspectionResponse = new InspectionResponse();
                     InspectionResponse.CapturedByClerk = true;
+               
 
                     return View(InspectionResponse);
 
                 }
                 else
                 {
-                    return View();
+                    InspectionResponse inspectionResponse = new InspectionResponse();
+
+                    return View(inspectionResponse);
                 }
 
             }
@@ -334,7 +340,7 @@ namespace C8.TradeLicense.Controllers
         // more details see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk")]
+        [Authorize(Roles = "Licensing Administrator" + "," + "Department Inspector" + "," + "Chief Inspector" + "," + "System Admin" + "," + "Department Clerk" + "," + "Licensing Clerk" + "," + "Department Manager")]
         public ActionResult Create([Bind(Include = "InspectionResponseId,InspectionRequestId,InspectionDateTime,LicenseId,InspectionFailureCount,Comment,StatusId,IsActive,IsDeleted,IsLocked,CreatedByUserId,CreatedDateTime,ModifiedByUserId,ModifiedDateTime,NonComplianceDateTime,ComplianceDateTime,CapturedByInspector,AdhocInspector")] InspectionResponse inspectionresponse, IEnumerable<HttpPostedFileBase> file)
         {
             try
@@ -350,12 +356,13 @@ namespace C8.TradeLicense.Controllers
                 var documentTypeId = db.DocumentTypes.Where(dt => dt.DocumentTypeKey == DocumentTypeKeys.Inspectiondocument && dt.IsActive == true && dt.IsDeleted == false).Select(d => d.DocumentTypeId).FirstOrDefault();
                 var inspectionRequest = db.InspectionRequests.Where(l => l.InspectionRequestId == inspectionresponse.InspectionRequestId).Include(l => l.Department).Include(l => l.License).Include(l => l.License.Client).Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.License.ItemType).Include(l => l.License.ItemSubCategory).Include(l => l.License.ItemCondition).Include(l => l.License.Status);
 
+
+
                 if (ModelState.IsValid)
                 {
 
                     var document = db.Documents.Include(d => d.DocumentType).First(d => d.DocumentTypeId == documentTypeId && d.IsActive == true && d.IsDeleted == false);
                     var status = db.Status.Find(inspectionresponse.StatusId).StatusName;
-
                     var license = db.Licenses.Find(inspectionRequest.FirstOrDefault().LicenseId);
 
 
@@ -380,7 +387,6 @@ namespace C8.TradeLicense.Controllers
                     inspectionresponse.IsLocked = false;
 
                     InspectionRequest InspectionRequest = db.InspectionRequests.Find(inspectionresponse.InspectionRequestId);
-
 
                     db.InspectionResponse.Add(inspectionresponse);
 
@@ -416,6 +422,8 @@ namespace C8.TradeLicense.Controllers
                     }
                     catch (Exception e)
                     {
+
+
                         return RedirectToAction("Index");
                         //return View("Error");
                     }
@@ -747,6 +755,7 @@ namespace C8.TradeLicense.Controllers
                 Initialise();
                 //TG20150309a.
                 //Resolved Paging issue by retaining search criteria's
+                inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
                 if (inputSearch != null)
                 {
                     page = 1;
@@ -787,16 +796,16 @@ namespace C8.TradeLicense.Controllers
                     {
                         case "ClientName":
                             //Search by client name
-                            pendingLicenseResponses = pendingLicenseResponses.Where(l => (l.Client.Name.ToLower() + " " + l.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                            pendingLicenseResponses = pendingLicenseResponses.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                         case "ReferenceNo":
                             //Search by reference number
-                            pendingLicenseResponses = pendingLicenseResponses.Where(l => l.LicenseNumber == inputSearch.ToUpper()).ToList();
+                            pendingLicenseResponses = pendingLicenseResponses.Where(l => l.LicenseNumber.EqualsIgnoreCase(inputSearch)).ToList();
 
                             break;
                         case "BusinessName":
                             //Search by business name
-                            pendingLicenseResponses = pendingLicenseResponses.Where(l => l.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                            pendingLicenseResponses = pendingLicenseResponses.Where(l => l.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                             break;
                     }
                 }
@@ -808,11 +817,11 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 int pageNumber = page ?? 1;
-                int pageSize = 5;
+                int pageSize = 10;
                 ViewBag.CurrentFilter = inputSearch;
                 ViewBag.selecetedSearch = selectedSearch;
                 ViewBag.PendingLicenseResponses = pendingLicenseResponses.Count;
-                return View(pendingLicenseResponses.ToPagedList(pageNumber, pageSize));
+                return View(pendingLicenseResponses.ToSortedlicenses().ToPagedList(pageNumber, pageSize));
             }
             catch (Exception)
             {
@@ -846,7 +855,7 @@ namespace C8.TradeLicense.Controllers
                 }
 
                 ViewBag.LicenseInspectionResponseCount = inspectionresponse.Where(i => i.IsActive == true && i.IsDeleted == false).ToList().Count;
-                return View(inspectionresponse.ToList());
+                return View(inspectionresponse.ToList().ToSortedInspectionResponses());
             }
             catch (Exception)
             {

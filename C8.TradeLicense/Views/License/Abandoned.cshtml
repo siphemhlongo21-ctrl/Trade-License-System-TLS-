@@ -153,44 +153,62 @@
                                 <th>
                                     @Html.DisplayFor(modelItem => item.Status.StatusName)
                                 </th>
+
+                                <th> Action </th>
                                 @*   <td>
-                                        @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
-                                    </td>
-                                    <td>
-                                        @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
-                                    </td>*@
+            @Html.DisplayFor(modelItem => item.LicenseIssueDateTime)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.NotificationUpdatedDateTime)
+        </td>*@
 
 
                                 <td>
                                     @{
-                            License License = db.Licenses.Find(item.LicenseId);
-                            @*var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
-                            if (License.StatusId == statuspendingInspection)
-                            {
-                                <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
-                                    <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                                    <span class="sr-only">Departmentcirculation</span>
-                                </a>
-                                        <a href="@Url.Action("Delete", new { id = item.LicenseId })">
-                                            <i class="glyphicon glyphicon-remove" title="Cancel Application"></i>
-                                        </a>
-                                        <span class="sr-only">Cancel Application</span>
-                            }*@
-                            <a href="@Url.Action("Details", new { id = item.LicenseId })">
-                                <i class="glyphicon glyphicon-list" title="View Details"></i>
-                                <span class="sr-only">Details</span>
+                                        License License = db.Licenses.Find(item.LicenseId);
+                                        @*var statuspendingInspection = db.Status.Where(s => s.StatusKey == "LicensePending").Select(s => s.StatusId).FirstOrDefault();
+                if (License.StatusId == statuspendingInspection)
+                {
+                    <a href="@Url.Action("Departmentcirculation", new { id = item.LicenseId })">
+                        <i class="glyphicon glyphicon-pencil" title="Edit"></i>
+                        <span class="sr-only">Departmentcirculation</span>
+                    </a>
+                            <a href="@Url.Action("Delete", new { id = item.LicenseId })">
+                                <i class="glyphicon glyphicon-remove" title="Cancel Application"></i>
                             </a>
-                            <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId ,Screen ="Abandoned"})">
-                                <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                <span class="sr-only">Documents</span>
-                            </a>
-                                        @* @Html.ActionLink("Edit", "Edit", new { id = item.LicenseId }) |*@
-                                        @*@Html.ActionLink("Details", "Details", new { id = item.LicenseId }) |*@
-                                        @* @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
-                                    }
-                                </td>
+                            <span class="sr-only">Cancel Application</span>
+                }*@
+                                    <td style="vertical-align: middle; text-align: center;">
+                                        <div class="dropdown action-menu">
+                                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Actions 
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-right">
 
-                            </tr>
+                                                <li>
+                                                    <a href="@Url.Action("Details", new { id = item.LicenseId })">
+                                                        <i class="glyphicon glyphicon-list"></i> View Details
+                                                    </a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "Abandoned" })">
+                                                        <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                                    </a>
+                                                </li>
+
+                                                @* Add any other links or @if statements you have here *@
+
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    @* @Html.ActionLink("Edit", "Edit", new { id = item.LicenseId }) |*@
+                                    @*@Html.ActionLink("Details", "Details", new { id = item.LicenseId }) |*@
+                                    @* @Html.ActionLink("Delete", "Delete", new { id = item.LicenseId })*@
+                                    }
+                                    </td>
+
+                                </tr>
                         }
 
                     </table>
@@ -200,54 +218,54 @@
 
                         Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
                         @Html.PagedListPager(Model, page => Url.Action("Abandoned",
-     new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+                         new { Page_No = page, SearchCriteria = Request.QueryString["SearchCriteria"], Filter_Value = ViewBag.FilterValue }))
 
 
 
                         @*Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
-                                                @Html.PagedListPager(Model, Page_No => Url.Action("Index",
-                            new { Page_No, Sorting_Order = ViewBag.CurrentSortOrder, Filter_Value = ViewBag.FilterValue }))*@
+                            @Html.PagedListPager(Model, Page_No => Url.Action("Index",
+        new { Page_No, Sorting_Order = ViewBag.CurrentSortOrder, Filter_Value = ViewBag.FilterValue }))*@
 
                         @*Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
-                            @Html.PagedListPager( Model, page => Url.Action("Index", new { page, currentFilter=ViewBag.CurrentFilter}) )*@
+        @Html.PagedListPager( Model, page => Url.Action("Index", new { page, currentFilter=ViewBag.CurrentFilter}) )*@
 
                         @*@if (Model.HasPreviousPage)
-                            {
-                                <a href="@Url.Action("Index", new { page = 1 })">
-                                    <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
-                                </a>
-                                @Html.Raw(" ")
-                                ;
-                                <a href="@Url.Action("Index", new { page = Model.PageNumber - 1 })">
-                                    <i class="glyphicon glyphicon-backward" title="Previous"></i>
-                                </a>
-                            }
-                            else
-                            {
-                                <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
-                                @Html.Raw(" ")
-                                ;
-                                <i class="glyphicon glyphicon-backward" title="Previous"></i>
-                            }
+        {
+            <a href="@Url.Action("Index", new { page = 1 })">
+                <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
+            </a>
+            @Html.Raw(" ")
+            ;
+            <a href="@Url.Action("Index", new { page = Model.PageNumber - 1 })">
+                <i class="glyphicon glyphicon-backward" title="Previous"></i>
+            </a>
+        }
+        else
+        {
+            <i class="glyphicon glyphicon-fast-backward" title="Go to first Page"></i>
+            @Html.Raw(" ")
+            ;
+            <i class="glyphicon glyphicon-backward" title="Previous"></i>
+        }
 
-                            @if (Model.HasNextPage)
-                            {
-                                <a href="@Url.Action("Index", new { page = Model.PageNumber + 1 })">
-                                    <i class="glyphicon glyphicon-forward" title="Next"></i>
-                                </a>
-                                @Html.Raw(" ")
-                                ;
-                                <a href="@Url.Action("Index", new { page = Model.PageCount })">
-                                    <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
-                                </a>
+        @if (Model.HasNextPage)
+        {
+            <a href="@Url.Action("Index", new { page = Model.PageNumber + 1 })">
+                <i class="glyphicon glyphicon-forward" title="Next"></i>
+            </a>
+            @Html.Raw(" ")
+            ;
+            <a href="@Url.Action("Index", new { page = Model.PageCount })">
+                <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
+            </a>
 
-                            }
-                            else
-                            {
-                                <i class="glyphicon glyphicon-forward" title="Next"></i>
-                                @Html.Raw(" ")
-                                <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
-                            }*@
+        }
+        else
+        {
+            <i class="glyphicon glyphicon-forward" title="Next"></i>
+            @Html.Raw(" ")
+            <i class="glyphicon glyphicon-fast-forward" title="Go to last Page"></i>
+        }*@
                     </div>
                 }
             </div>

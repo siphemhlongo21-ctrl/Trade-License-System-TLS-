@@ -23,6 +23,31 @@
 
 }
 
+<style>
+    .business-details-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .business-details-table td {
+            padding: 8px;
+            vertical-align: top;
+        }
+
+            .business-details-table td:first-child {
+                width: 30%;
+                font-weight: bold;
+            }
+
+            .business-details-table td:last-child {
+                width: 70%;
+            }
+
+    .table-bordered {
+        width: 100%;
+    }
+</style>
+
 
 @using (Html.BeginForm("Details", "Business", FormMethod.Post, new {enctype = "multipart/form-data"}))
 {
@@ -77,7 +102,7 @@
                                 <td>: @Model.FaxNumber</td>
                             </tr>
                         </table>
-                        <table>
+                        <table class="business-details-table">
                             <legend></legend>
                             @if(Model.TitleDeedType != null)
                                 {
@@ -124,7 +149,7 @@
                   {
 
 
-                    <table class="table-bordered">
+                    <table class="table table-bordered" style="width:100%;">
 
                         <tr>
                             <th style="padding-right: 10px">Business Operator Type</th>
@@ -183,7 +208,7 @@
                     {
 
 
-                        <table class="table-bordered">
+                        <table class="table table-bordered" style="width:100%;">
 
                             <tr>
                               

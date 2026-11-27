@@ -12,6 +12,7 @@ using C8.TradeLicense.Models;
 using Microsoft.AspNet.Identity;
 using C8.TradeLicense.DAL;
 using PagedList;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Keys;
 using C8.TradeLicense.DataAccessLayer.CesarDb;
 
@@ -77,6 +78,7 @@ namespace C8.TradeLicense.Controllers
 
             //TG20150309a.
             //Resolved Paging issue by retaining search criteria's
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -98,18 +100,18 @@ namespace C8.TradeLicense.Controllers
             int pendingReview = db.Status.Where(s => s.StatusKey == StatusKeys.AppealReview).Select(s => s.StatusId)
                     .FirstOrDefault();
          
-            var Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && l.License.RegionId == Users.Region).OrderBy(l => l.Status.StatusName).ToList();
+            var Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview && l.License.RegionId == Users.Region).ToList();
             if (User.IsInRole("System Admin"))
             {
 
-               Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview).OrderBy(l => l.Status.StatusName).ToList();
+               Appeal = db.InspectionAppeal.Include(l => l.License.Business).Include(l => l.License.Region).Include(l => l.Status).Include(l => l.License.LicenseType).Include(l => l.License.Client).Where(l => l.StatusId == pendingReview).ToList();
             }
             if (selectedSearch != null)
             {
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        Appeal = Appeal.Where(l => (l.License.Client.Name.ToLower() + " " + l.License.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => (l.License.Client.Name + " " + l.License.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
@@ -117,7 +119,7 @@ namespace C8.TradeLicense.Controllers
                         bool isNumeric = int.TryParse(inputSearch, out n);
                         if (isNumeric)
                         {
-                            Appeal = Appeal.Where(l => l.License.LicenseId == Convert.ToInt32(inputSearch)).ToList();
+                            Appeal = Appeal.Where(l => l.License.LicenseId == SearchHelper.ToIntOrDefault(inputSearch)).ToList();
                         }
                         else
                         {
@@ -128,10 +130,10 @@ namespace C8.TradeLicense.Controllers
                         break;
                     case "BusinessName":
                         //Search by business name
-                        Appeal = Appeal.Where(l => l.License.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => l.License.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        Appeal = Appeal.Where(l => l.License.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        Appeal = Appeal.Where(l => l.License.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -146,12 +148,12 @@ namespace C8.TradeLicense.Controllers
             //    Page_No = 1;
             //}
             #endregion
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
             ViewBag.LicenseCount = Appeal.Count();
             ViewBag.Licenses = Appeal;
-            return View(Appeal.ToPagedList(pageNumber, pageSize));
+            return View(Appeal.ToSortedAppeals().ToPagedList(pageNumber, pageSize));
         }
 
         // GET: InspectionAppealsReviews/Details/5
@@ -304,8 +306,12 @@ namespace C8.TradeLicense.Controllers
         [Authorize(Roles = "Licensing Manager" + "," + "Licensingt Clerk" + "," + "System Admin")]
         public ActionResult Create(LicenseApplicationDetails licenseApplicationDetails , string AppealDateTime)
         {
+
             Initialise();
             InspectionAppealsReviews inspectionAppealsReviews = licenseApplicationDetails.InspectionAppealsReviewsDetails;
+            inspectionAppealsReviews.DateReviewed = DateTime.Now;   // system-set, not typed by the user
+            ModelState.Remove("InspectionAppealsReviewsDetails.DateReviewed");
+            ModelState.Remove("licenseApplicationDetails.InspectionAppealsReviewsDetails.DateReviewed");
             var InspectionAppeal = db.InspectionAppeal.Where(l => l.InspectionAppealId == inspectionAppealsReviews.InspectionAppealId)
                 .Include(l => l.InspectionResponse.InspectionRequest).Include(l => l.InspectionResponse).Include(l => l.InspectionResponse.Status)
                 .Include(l => l.License).FirstOrDefault();

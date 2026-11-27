@@ -1,0 +1,389 @@
+/* tls-responsive.css
+   TLS shared responsive layer 
+   Loaded AFTER vendor CSS. Do not edit vendor files; add rules here.
+   Breakpoints follow Bootstrap 3: phone < 768px, tablet 768-991px. */
+
+/* 1. Media never overflows its container */
+#content img,
+#content video,
+#content iframe { max-width: 100%; height: auto; }
+
+/* 2. Let flex/grid children shrink instead of forcing page-wide scroll */
+#content,
+#content .container-fluid,
+#content .row > [class*="col-"] { min-width: 0; }
+
+/* 3. Reusable: wrap any wide table in <div class="tls-table-wrap"> */
+.tls-table-wrap,
+.dataTables_wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 4. Reusable: put button rows in <div class="tls-actions"> */
+.tls-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.tls-actions .btn { white-space: nowrap; }
+
+/* 5. Phones */
+@media (max-width: 767px) {
+    .tls-actions .btn { flex: 1 1 100%; }          /* full-width buttons, stacked */
+    #content .form-control,
+    #content select,
+    #content textarea { max-width: 100%; }
+    .dataTables_filter,
+    .dataTables_length,
+    .dataTables_paginate { float: none; text-align: left; }
+}
+/* 6. Sidebar hide/show - driven by Scripts/tls-sidebar.js
+      Desktop (>=992px): open by default, html.tls-sidebar-collapsed hides it.
+      Phone/tablet (<992px): closed by default, html.tls-sidebar-open shows it. */
+html.tls-ready #basicSidebar { transition: transform .25s ease; }
+
+@media (min-width: 992px) {
+    html.tls-sidebar-collapsed #basicSidebar { transform: translateX(-100%); }
+    html.tls-sidebar-collapsed #content { margin-left: 0 !important; width: auto !important; }
+}
+
+@media (max-width: 991px) {
+    #basicSidebar {
+        transform: translateX(-100%);
+        max-width: 85vw;
+        z-index: 1045 !important;
+    }
+    html.tls-sidebar-open #basicSidebar { transform: translateX(0); }
+    #content { margin-left: 0 !important; width: auto !important; }
+
+    .pmd-sidebar-overlay { display: none; }
+    html.tls-sidebar-open .pmd-sidebar-overlay {
+        display: block !important;
+        position: fixed;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background: rgba(0, 0, 0, .45);
+        z-index: 1040;
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.tls-ready #basicSidebar { transition: none; }
+}
+/* 7. Sidebar toggle icon (injected by tls-sidebar.js) */
+.pmd-sidebar-toggle svg,
+.tls-sidebar-toggle svg { display: block; width: 22px; height: 22px; stroke: #fff; }
+.tls-sidebar-toggle {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    padding: 8px;
+    border-radius: 8px;
+    line-height: 0;
+    cursor: pointer;
+}
+.tls-sidebar-toggle:hover { background: rgba(255, 255, 255, .15); }
+.pmd-sidebar-toggle:focus-visible,
+.tls-sidebar-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tls-sidebar-close { display: none; position: absolute; top: 8px; right: 8px; z-index: 2; }
+@media (max-width: 991px) { .tls-sidebar-close { display: block; } }
+
+/* 8. Tables are wrapped by tls-responsive.js and scroll inside their own box */
+.tls-table-wrap { max-width: 100%; }
+.tls-table-wrap > table { margin-bottom: 0; }
+/* leave room so an open row-actions dropdown is not clipped by the scroll box */
+.tls-table-wrap:has(.dropdown-menu.show),
+.tls-table-wrap:has(.open > .dropdown-menu),
+.tls-table-wrap:has(.show > .dropdown-menu) { padding-bottom: 160px; }
+
+/* 9. Phone fixes */
+@media (max-width: 767px) {
+    #content input[type="text"],
+    #content input[type="search"],
+    #content input[type="email"],
+    #content input[type="password"],
+    #content input[type="number"],
+    #content input[type="tel"],
+    #content input[type="date"],
+    #content select,
+    #content textarea { max-width: 100%; box-sizing: border-box; }
+
+    .pagination { display: flex; flex-wrap: wrap; justify-content: center; }
+
+    .pmd-navbar .navbar-header { min-width: 0; }
+    .pmd-navbar .navbar-header h4 {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+/* 10. Header icon centering, sidebar logout (Task 8109) */
+.pmd-navbar .pmd-sidebar-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+}
+
+/* Logout in the header, top right: mirror image of the sidebar toggle.
+   Icon only below 992px; icon + "Logout" from 992px up. */
+.tls-header-logout {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 9px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 5;
+}
+.tls-header-logout:hover,
+.tls-header-logout:focus { color: #fff; text-decoration: none; background: rgba(255, 255, 255, .15); }
+.tls-header-logout svg { display: block; width: 22px; height: 22px; flex: 0 0 22px; stroke: #fff; }
+.tls-header-logout span { display: none; }
+@media (min-width: 992px) {
+    .tls-header-logout span { display: inline; }
+}
+@media (max-width: 991px) {
+    .pmd-navbar .navbar-header { padding-right: 52px; }
+}
+/* 11. Dashboard tiles 
+   Add class "tls-tiles" to the uk-grid row that holds the coloured md-card tiles.
+   1 column on phones, 2 on tablets, 4 on large screens; all tiles equal size. */
+.uk-grid.tls-tiles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 0 0 24px !important;
+    padding: 0;
+}
+.uk-grid.tls-tiles::before,
+.uk-grid.tls-tiles::after { content: none !important; display: none !important; }
+
+.uk-grid.tls-tiles > * {
+    display: flex;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none;
+    width: auto;
+}
+.tls-tiles .md-card { flex: 1 1 auto; width: 100%; margin: 0; }
+.tls-tiles .myDashboardLink { display: block; height: 100%; }
+
+.tls-tiles .md-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 104px;
+    padding: 16px 20px;
+}
+.tls-tiles .md-card-content::before,
+.tls-tiles .md-card-content::after { content: none; }
+
+.tls-tiles .md-card-content > .uk-float-right {
+    order: 2;
+    float: none !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+    line-height: 1;
+}
+.tls-tiles .md-card-content > h2,
+.tls-tiles .md-card-content > h3 {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+}
+.tls-tiles .countUpMe { display: block; font-size: 20px; line-height: 1.25; }
+.tls-tiles .badge { margin: 0; flex: 0 0 auto; }
+
+@media (min-width: 576px) {
+    .uk-grid.tls-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+    .uk-grid.tls-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* 12. Panels, search block and list pages 
+   Shared by ChiefReviews, ManagerReviews, InspectionResponse, License lists and others.
+   Below 992px nothing may be wider than the screen; desktop is untouched. */
+@media (max-width: 991px) {
+    html { overflow-x: hidden; }
+    .pmd-navbar { max-width: 100vw; }
+
+    #content,
+    #content .panel-group,
+    #content .panel,
+    #content .panel-collapse,
+    #content .panel-body,
+    #content .alert { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+    #content .panel-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    #content .alert h4 { white-space: normal; overflow-wrap: anywhere; }
+    #content .alert input[type="radio"] { margin: 0 4px 0 10px; }
+    #content .alert .myText,
+    #content .alert input[type="text"],
+    #content .alert input[type="search"] {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+        margin: 8px 0;
+    }
+}
+/* 13. Logout always visible
+   Below 992px the logout icon is pinned to the screen edge, so it stays reachable
+   even if a page is wider than the screen. Desktop is untouched. */
+@media (max-width: 991px) {
+    .tls-header-logout {
+        position: fixed;
+        top: 12px;
+        right: 8px;
+        transform: none;
+        z-index: 1100;
+    }
+}
+/* 14. Phone containment (Task 8109)
+   Below 992px the header and content never exceed the screen, nothing scrolls sideways,
+   and Logout is pinned to the screen edge. Desktop is untouched. */
+@media (max-width: 991px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    .pmd-navbar,
+    .navbar-fixed-top {
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box;
+    }
+
+    .tls-header-logout {
+        position: fixed !important;
+        top: 12px !important;
+        right: 8px !important;
+        left: auto !important;
+        transform: none !important;
+        z-index: 1100 !important;
+    }
+
+    #content {
+        width: 100% !important;
+        max-width: 100vw;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 12px;
+        padding-right: 12px;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+    #content .alert,
+    #content .panel-group,
+    #content .panel,
+    #content .panel-heading,
+    #content .panel-collapse,
+    #content .panel-body,
+    #content .pagination { max-width: 100%; box-sizing: border-box; }
+    #content .alert { margin-left: 0; margin-right: 0; }
+}
+/* 15. Header logout in flow 
+   Below 992px the header is one flex row: menu icon, title (shrinks, ellipsis), Logout at the far right.
+   No absolute or fixed positioning, so Logout can never fall outside the screen. Desktop is untouched. */
+@media (max-width: 991px) {
+    nav.pmd-navbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box;
+        padding-right: 8px;
+    }
+    nav.pmd-navbar .navbar-header {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-right: 0 !important;
+        float: none;
+    }
+    nav.pmd-navbar .navbar-header h4 {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    nav.pmd-navbar .tls-header-logout {
+        position: static !important;
+        transform: none !important;
+        margin-left: auto;
+        flex: 0 0 auto;
+        right: auto !important;
+        top: auto !important;
+    }
+}
+/* 16. Stacked table cards and no sideways page scroll 
+   Below 768px a table marked tls-stack (added by tls-responsive.js) shows each row as a card.
+   Below 992px the page can never scroll sideways. Desktop is untouched. */
+@media (max-width: 991px) {
+    html, body { overflow-x: hidden; }
+}
+@media (max-width: 767px) {
+    .tls-table-wrap { overflow-x: visible; }
+    table.tls-stack, .tls-stack tbody { display: block; width: 100%; }
+    .tls-stack thead, .tls-stack tr.tls-head-row { display: none; }
+    .tls-stack tr {
+        display: block;
+        margin-bottom: 10px;
+        padding: 6px 12px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+    .tls-stack td, .tls-stack th {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 5px 0 !important;
+        border: 0 !important;
+        text-align: right;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+    .tls-stack td::before, .tls-stack th::before {
+        content: attr(data-label);
+        flex: 0 0 40%;
+        max-width: 40%;
+        text-align: left;
+        font-weight: 600;
+        color: #555;
+    }
+}
+/* 17. Logout label on tablets 
+   From 768px up (iPad Mini, Surface Pro, iPad Pro, Nest Hub Max) the icon is followed by "Logout".
+   Below 768px (phones, foldables) it stays icon only. */
+@media (min-width: 768px) {
+    nav.pmd-navbar .tls-header-logout span { display: inline !important; }
+}

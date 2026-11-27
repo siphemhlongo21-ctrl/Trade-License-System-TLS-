@@ -105,8 +105,7 @@
                         Status
                     </th>
 
-                    <th>Action</th>
-                  
+                    <th style="text-align: center;">Actions</th>                  
                 </tr>
 
                 @foreach (var item in Model)
@@ -146,17 +145,30 @@
                             @Html.DisplayFor(modelItem => item.Status.StatusName)
                         </th>
    
-                        <td>
-                            <a href="@Url.Action("Details", new { id = item.LicenseId })">
-                                <i class="glyphicon glyphicon-list" title="View Details"></i>
-                                <span class="sr-only">Details</span>
-                            </a>
-                            <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen ="NotRenewed" })">
-                                <i class="glyphicon glyphicon-briefcase" title="View Documents"></i>
-                                <span class="sr-only">Documents</span>
-                            </a>
-                            @*@Html.ActionLink("Renew", "renewedStatus", new { id = item.LicenseId, screen = "NotRenewed" })*@
-                        </td>
+                         <td style="vertical-align: middle; text-align: center;">
+                             <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                                 <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                     Actions &nbsp;<span class="caret"></span>
+                                 </button>
+                                 <ul class="dropdown-menu dropdown-menu-right">
+
+                                     <li>
+                                         <a href="@Url.Action("Details", new { id = item.LicenseId })">
+                                             <i class="glyphicon glyphicon-list"></i> View Details
+                                         </a>
+                                     </li>
+
+                                     <li>
+                                         <a href="@Url.Action("LicenseDocUploads", new { licenseId = item.LicenseId, Screen = "NotRenewed" })">
+                                             <i class="glyphicon glyphicon-briefcase"></i> View Documents
+                                         </a>
+                                     </li>
+
+                                     @*@Html.ActionLink("Renew", "renewedStatus", new { id = item.LicenseId, screen = "NotRenewed" })*@
+
+                                 </ul>
+                             </div>
+                         </td>
                       
                     </tr>
                 }
@@ -166,6 +178,8 @@
                 Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
                 @Html.PagedListPager(Model, page => Url.Action("NotRenewed",
      new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+
+
                 @*Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
                     @if (Model.HasPreviousPage)
                     {

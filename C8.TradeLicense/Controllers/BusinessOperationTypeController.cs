@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -23,7 +24,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index()
         {
             ViewBag.BusinessOppTypeCount = db.BusinessOperationTypes.Where(b => b.IsActive && b.IsDeleted == false).Count();
-            return View(db.BusinessOperationTypes.Where(b => b.IsActive && b.IsDeleted == false).ToList());
+            return View(db.BusinessOperationTypes.Where(b => b.IsActive && b.IsDeleted == false).ToList().BusinessOperationTypes());
         }
 
         // GET: /BusinessOperationType/Details/5

@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using C8.TradeLicense.DataAccessLayer;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Keys;
 using PagedList;
 
@@ -21,6 +22,7 @@ namespace C8.TradeLicense.Controllers
           
    
             
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 page = 1;
@@ -52,13 +54,13 @@ namespace C8.TradeLicense.Controllers
                 .Include(l => l.ItemSubCategory)
                 .Where(l => l.IsDeleted == false && l.IsActive == true)
                 .Where(l => l.StatusId == pendingInspection)
-                .OrderBy(l => l.Status.StatusName).ToList();
+.ToList();
             if (selectedSearch != null)
             {
                 switch (selectedSearch)
                 {
                     case "ClientName":
-                        licenses = licenses.Where(l => (l.Client.Name.ToLower() + " " + l.Client.Surname.ToLower()).Contains(inputSearch.ToLower())).ToList();
+                        licenses = licenses.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "ReferenceNo":
                         //Search by reference number
@@ -66,7 +68,7 @@ namespace C8.TradeLicense.Controllers
                         bool isNumeric = int.TryParse(inputSearch, out n);
                         if (isNumeric)
                         {
-                            licenses = licenses.Where(l => l.LicenseId == Convert.ToInt32(inputSearch)).ToList();
+                            licenses = licenses.Where(l => l.LicenseId == SearchHelper.ToIntOrDefault(inputSearch)).ToList();
                         }
                         else
                         {
@@ -77,10 +79,10 @@ namespace C8.TradeLicense.Controllers
                         break;
                     case "BusinessName":
                         //Search by business name
-                        licenses = licenses.Where(l => l.Business.ProposedTradeName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        licenses = licenses.Where(l => l.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                     case "Region":
-                        licenses = licenses.Where(l => l.Region.RegionName.ToLower().Contains(inputSearch.ToLower())).ToList();
+                        licenses = licenses.Where(l => l.Region.RegionName.ContainsIgnoreCase(inputSearch)).ToList();
                         break;
                 }
             }
@@ -88,7 +90,7 @@ namespace C8.TradeLicense.Controllers
             ViewBag.StatusId = new SelectList(db.Status.Where(s => s.StatusId == pendingInspection).OrderBy(c => c.StatusName), "StatusId", "StatusName");
 
          
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (page ?? 1);
 
 
@@ -106,7 +108,7 @@ namespace C8.TradeLicense.Controllers
 
             ViewBag.LicenseCount = licenses.Count;
             ViewBag.Licenses = licenses;
-            return View(licenses.ToPagedList(pageNumber, pageSize));
+            return View(licenses.ToSortedlicenses().ToPagedList(pageNumber, pageSize));
         }
 
         [HttpPost]
@@ -114,6 +116,7 @@ namespace C8.TradeLicense.Controllers
         public ActionResult Index(int? Page_No, string StatusId, string SearchCriteria, string inputSearch, string Filter_Value, string Sorting_Order)
         {
             ViewBag.CurrentSortOrder = Sorting_Order;
+            inputSearch = C8.TradeLicense.Helpers.SearchHelper.Normalize(inputSearch);
             if (inputSearch != null)
             {
                 Page_No = 1;
@@ -142,7 +145,7 @@ namespace C8.TradeLicense.Controllers
                 .Include(l => l.ItemSubCategory)
                 .Where(l => l.IsDeleted == false && l.IsActive == true)
                 .Where(l => l.StatusId == pendingInspection)
-                .OrderBy(l => l.Status.StatusName).ToList();
+.ToList();
 
             #region Search Filters
             if (!String.IsNullOrEmpty(StatusId))
@@ -151,23 +154,23 @@ namespace C8.TradeLicense.Controllers
                 int status = db.Status.Where(s => s.StatusId == searchStatus.StatusId).Select(s => s.StatusId)
                   .FirstOrDefault();
                 licenses = licenses.Where(l => l.StatusId == status)
-               .OrderBy(l => l.Status.StatusName).ToList();
+.ToList();
             }
 
             if (SearchCriteria == "BusinessName")
             {
                 //Search by business name
-                licenses = licenses.Where(l => l.Business.ProposedTradeName.Contains(inputSearch)).ToList();
+                licenses = licenses.Where(l => l.Business.ProposedTradeName.ContainsIgnoreCase(inputSearch)).ToList();
             }
             else if (SearchCriteria == "ReferenceNo")
             {
                 //Search by reference number
-                licenses = licenses.Where(l => l.LicenseId == Convert.ToInt32(inputSearch)).ToList();
+                licenses = licenses.Where(l => l.LicenseId == SearchHelper.ToIntOrDefault(inputSearch)).ToList();
             }
             else if (SearchCriteria == "ClientName")
             {
                 //Search by client name
-                licenses = licenses.Where(l => (l.Client.Name + " " + l.Client.Surname).Contains(inputSearch)).ToList();
+                licenses = licenses.Where(l => (l.Client.Name + " " + l.Client.Surname).ContainsIgnoreCase(inputSearch)).ToList();
             }
             #endregion
 
@@ -184,7 +187,7 @@ namespace C8.TradeLicense.Controllers
             {
                 Page_No = 1;
             }
-            int pageSize = 5;
+            int pageSize = 10;
             int pageNumber = (Page_No ?? 1);
             var RevokedLicenses = db.Licenses.Where(c => c.IsDeleted == true && c.IsActive == false).Where(c => c.StatusId == db.Status.Where(s => s.StatusKey == "LicenseDeclined").Select(s => s.StatusId).FirstOrDefault()).ToList();
             var Approvedlicenses = db.Licenses.Where(c => c.IsDeleted == true && c.IsActive == false).Where(c => c.StatusId == db.Status.Where(s => s.StatusKey == "LicenseApproved").Select(s => s.StatusId).FirstOrDefault()).ToList();
@@ -196,7 +199,7 @@ namespace C8.TradeLicense.Controllers
 
             ViewBag.LicenseCount = licenses.Count;
             //ViewData["PendingLicenseInpection"] = licensesPendingInspection.ToPagedList(pageNumber, pageSize);
-            return View(licenses.ToPagedList(pageNumber, pageSize));
+            return View(licenses.ToSortedlicenses().ToPagedList(pageNumber, pageSize));
         }
     }
 }

@@ -77,7 +77,7 @@
             document.getElementById("Identitynumspan").hidden = true;
             document.getElementById("DivNationalityOther").hidden = false;
             document.getElementById("DivExpiryPermit").hidden = false;
-            document.getElementById("ExpiryPermit").value = " ";
+            document.getElementById("ExpiryPermit").value = "ExpiryPermit";
             document.getElementById("NationalityOther").required = true;
             document.getElementById("ExpiryPermit").required = true;
             document.getElementById("IdentityOrPassportNumber").setAttribute('onfocusout', '');
@@ -106,7 +106,7 @@
            document.getElementById("DivNationalityOther").hidden = true;
            if (document.getElementById("CustomerType").value != "Business") {
                document.getElementById("DivExpiryPermit").hidden = false;
-               document.getElementsByName("ExpiryPermit").required = true;
+               document.getElementById("ExpiryPermit").required = true;
            }
 
            document.getElementById("NationalityOther").value = " ";
@@ -266,7 +266,8 @@
             }
         };
         $.ajax(options);
-    }
+}
+    /*
     function emailnotreq(element) {
         if (element.value.length > 5) {
             document.getElementById("EmailAddress").required = false;
@@ -276,7 +277,14 @@
             document.getElementById("EmailAddress").required = true;
             document.getElementById("lblEmailAddress").className = "control-label col-md-2 required-field";
         }
-    }
+    }*/
+function emailnotreq(element) {
+    // Email is required on Update Customer
+    var email = document.getElementById("CustomerDetails_EmailAddress");
+    var lbl = document.getElementById("lblEmailAddress");
+    if (email) { email.required = true; }
+    if (lbl) { lbl.className = "control-label col-md-2 required-field"; }
+}
 
     function CustomerT(element) {
 
@@ -391,7 +399,7 @@
                         <div class="form-group">
                             @Html.LabelFor(model => model.CustomerDetails.CustomerType, new { @class = "control-label col-md-2 required-field" })
                             <div class="col-md-3">
-                                @Html.DropDownListFor(model => model.CustomerDetails.CustomerType, Model.CustomerTypeList, "--Select Business Type--", new { @class = "form-control", id = "ddlBusinessType" })
+                                @Html.DropDownList("CustomerType", Model.CustomerTypeList, "-- Select Customer Type --", new { @class = "form-control", id = "CustomerType", @required = "required", onchange = "CustomerT(this)" })
 
                                 @*@Html.DropDownList("CustomerType", null, "Select Customer Type", new { @class = "form-control", @required = "required", @Onchange = "CustomerT(this)" })*@
                                 @Html.ValidationMessageFor(model => model.CustomerDetails.CustomerType)
@@ -416,7 +424,7 @@
                         <div class="form-group">
                             @Html.LabelFor(model => model.CustomerDetails.Individual, new { @class = "control-label col-md-2 required-field" })
                             <div class="col-md-3">
-                                @Html.DropDownListFor(model => model.CustomerDetails.Individual, Model.IndividualTypeList, "Select Individual", new { @class = "form-control", @required = "required" })
+                                @Html.DropDownList("IndividualType", Model.IndividualTypeList, "Select Individual", new { @class = "form-control", id = "IndividualType", @required = "required" })
 
                                 @*  @Html.DropDownList("IndividualType", null, "Select Individual", new { @class = "form-control", @required = "required" })*@
                                 @Html.ValidationMessageFor(model => model.CustomerDetails.Individual)
@@ -625,9 +633,9 @@
                         </div>
 
                         <div class="form-group">
-                            @Html.LabelFor(model => model.CustomerDetails.EmailAddress, new { @class = "control-label col-md-2", id = "lblEmailAddress" })
+                            @Html.LabelFor(model => model.CustomerDetails.EmailAddress, new { @class = "control-label col-md-2 required-field",  id = "lblEmailAddress" })
                             <div class="col-md-3">
-                                @Html.TextBoxFor(model => model.CustomerDetails.EmailAddress, new { @class = "form-control" })
+                                @Html.TextBoxFor(model => model.CustomerDetails.EmailAddress, new { @class = "form-control", @type = "email", @required = "required" })
                                 @Html.ValidationMessageFor(model => model.CustomerDetails.EmailAddress)
                             </div>
                         </div>
@@ -647,24 +655,7 @@
 
                     @if (documentsList.Any())
                     {
-                        <table class="table-bordered">
-                            <tr>
-                                <th>Document Type</th>
-                                <th>FileName</th>
-                                <th>Created Date</th>
-                                <th>Comments</th>
-                            </tr>
-                            @foreach (var item in documentsList)
-                            {
-                                <tr>
-                                    <td style="padding-right: 10px">@item.Document.DocumentName </td>
-                                       <td style="padding-right: 10px"><a target="_blank" href="@C8.TradeLicense.Keys.ActionLinkKeys.SharePointDownload@item.FilePath">@item.FileName</a></td>
-                                    <td style="padding-right: 10px">@item.Uploadeddate</td>
-                                    <td style="padding-right: 10px">@item.Comments</td>
-                                </tr>
-
-                            }
-                        </table>
+                        @Html.Partial("~/Views/Shared/_DocumentActions.cshtml", documentsList)
                     }
                     <br />
                     <br />
@@ -682,16 +673,6 @@
                 </div>
                 <div class="col-lg-3" align="right">
                     <input type="submit" value="Save" id="btnSave" class="btn btn-default" hidden />
-                    @{
-                        var db = new TradeLicenseDbContext();
-                        if (Model.CustomerDetails.ClientStatusId == db.Status.Where(s => s.StatusKey == "ClientApproved").Select(s => s.StatusId).
-                            FirstOrDefault())
-                        {
-                            <a class="btn btn-default" href="@Url.Action("Create", "Business", new { id = Model.CustomerDetails.ClientId })">
-                                <span class="font-icon-group"></span>Add Business
-                            </a>
-                        }
-                    }
                 </div>
             </div>
         </div>
@@ -726,11 +707,22 @@
                         return true;
                     }
                     form.validate().settings.ignore = ":disabled,:hidden";
-                    return form.valid();
+                    var valid = form.valid();
 
-        }
-    });
-
+                    // Email must be a full address. \x40 is the at sign (Razor reads a literal one as code).
+                    var emailBox = $("#CustomerDetails_EmailAddress");
+                    if (valid && emailBox.length && emailBox.is(":visible")) {
+                        var email = $.trim(emailBox.val());
+                        if (!/^[^\x40\s]+\x40[^\x40\s]+\.[A-Za-z]{2,}$/.test(email)) {
+                            form.validate().showErrors({ "CustomerDetails.EmailAddress": email === "" ? "Email Address is required" : "Invalid Email Address" });
+                            emailBox.focus();
+                            return false;
+                        }
+                    }
+                    return valid;
+                }
+            });
+    
     $("table").addClass("table table-bordered")
     // gets postalcode  from API
     function postalcode(element, CityOfPPA, SubOfPPAC) {
@@ -824,9 +816,6 @@
                         //console.log()
 
                     }
-
-
-
                 }
                 array.sort();
                 for (var s = 0; s < array.length; s++) {
@@ -918,26 +907,19 @@
             }
         });
 
+    })
 
+// Razor gives these fields ids like CustomerDetails_ExpiryPermit, but the code below looks for ExpiryPermit.
+// Give each one its short id so the lookups work.
+$('[id^="CustomerDetails_"]').each(function () {
+    var shortId = this.id.replace('CustomerDetails_', '');
+    if (!document.getElementById(shortId)) { this.id = shortId; }
+});
 
+emailnotreq(document.getElementById("CellphoneNumber"));
 
-
-
-
-        })
-
-
-
-
-
-
-    emailnotreq(document.getElementById("CellphoneNumber"))
-    Nationalitychange(document.getElementById("Nationality"));
-    CustomerT(document.getElementById("CustomerType"))
-
-
-    ;
-
+try { CustomerT(document.getElementById("CustomerType")); } catch (e) { console.log("CustomerT", e); }
+try { Nationalitychange(document.getElementById("Nationality") || document.getElementById("CustomerDetails_Nationality")); } catch (e) { console.log("Nationalitychange", e); }
 
 
     function ValidateRSAIDNo() {
@@ -1047,9 +1029,6 @@
             return false;
         }
     }
-
-
-
 
 </script>
 

@@ -11,6 +11,52 @@
     var db = new TradeLicenseDbContext();
 }
 @*<script src="/Scripts/jquery.cookie.js"></script>*@
+<style>
+    #customerPicker {
+        position: relative;
+        width: 350px;
+    }
+
+    #customerSearch {
+        padding-right: 28px;
+    }
+
+    #customerPickerArrow {
+        position: absolute;
+        top: 14px;
+        right: 12px;
+        border: 5px solid transparent;
+        border-top-color: #555;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    #customerResults {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    #customerResults .customer-result {
+        padding: 6px 10px;
+        cursor: pointer;
+    }
+
+    #customerResults .customer-result.active {
+        background: #e8e8e8;
+    }
+
+    select.customer-select-store {
+        display: none;
+    }
+</style>
 <script type="text/javascript">
     $(document).ready(function () {
 
@@ -50,6 +96,117 @@
         });
         $("#btnGetClient").hide();
 
+        var clientSelect = $("#dropClients");
+        var customerResults = $("#customerResults");
+        var customerRecords = [];
+        var activeResultIndex = -1;
+
+        clientSelect.find("option").each(function () {
+            if (this.value) {
+                customerRecords.push({ clientId: this.value, fullName: $(this).text() });
+            }
+        });
+
+        function renderCustomerResults(typedName) {
+            var normalizedTerm = $.trim(typedName).toLowerCase();
+            customerResults.empty();
+            activeResultIndex = -1;
+
+            for (var recordIndex = 0; recordIndex < customerRecords.length; recordIndex++) {
+                var customerRecord = customerRecords[recordIndex];
+                if (normalizedTerm && customerRecord.fullName.toLowerCase().indexOf(normalizedTerm) < 0) {
+                    continue;
+                }
+
+                customerResults.append(
+                    $("<div></div>")
+                        .addClass("customer-result")
+                        .attr("data-client-id", customerRecord.clientId)
+                        .text(customerRecord.fullName)
+                );
+            }
+
+            if (customerResults.children().length) {
+                customerResults.show();
+            } else {
+                customerResults.hide();
+            }
+        }
+
+        function chooseCustomer(clientId, fullName) {
+            clientSelect.val(clientId);
+            $("#customerSearch").val(fullName);
+            customerResults.hide();
+            clientSelect.trigger("change");
+        }
+
+        function highlightCustomerResult() {
+            var resultItems = customerResults.children();
+            resultItems.removeClass("active");
+            if (activeResultIndex >= 0) {
+                resultItems.eq(activeResultIndex).addClass("active");
+            }
+        }
+
+        $("#customerSearch").on("focus input", function () {
+            var typedName = $(this).val();
+            var selectedOption = clientSelect.find("option:selected");
+            if (selectedOption.val() && typedName !== selectedOption.text()) {
+                clientSelect.val("");
+                $("#btnGetClient").hide();
+            }
+            renderCustomerResults(typedName);
+        });
+
+        $("#customerPickerArrow").on("mousedown", function (event) {
+            event.preventDefault();
+            $("#customerSearch").focus();
+            renderCustomerResults($("#customerSearch").val());
+        });
+
+        $("#customerSearch").on("keydown", function (event) {
+            var resultItems = customerResults.children();
+            if (event.keyCode === 13) {
+                event.preventDefault();
+                if (activeResultIndex >= 0 && resultItems.length) {
+                    var chosenResult = resultItems.eq(activeResultIndex);
+                    chooseCustomer(chosenResult.attr("data-client-id"), chosenResult.text());
+                }
+                return;
+            }
+            if (event.keyCode === 27) {
+                customerResults.hide();
+                return;
+            }
+            if (!resultItems.length || (event.keyCode !== 40 && event.keyCode !== 38)) {
+                return;
+            }
+
+            event.preventDefault();
+            if (event.keyCode === 40) {
+                activeResultIndex = Math.min(activeResultIndex + 1, resultItems.length - 1);
+            } else {
+                activeResultIndex = Math.max(activeResultIndex - 1, 0);
+            }
+            highlightCustomerResult();
+        });
+
+        customerResults.on("mousedown", ".customer-result", function (event) {
+            event.preventDefault();
+            chooseCustomer($(this).attr("data-client-id"), $(this).text());
+        });
+
+        customerResults.on("mouseenter", ".customer-result", function () {
+            activeResultIndex = $(this).index();
+            highlightCustomerResult();
+        });
+
+        $(document).on("mousedown", function (event) {
+            if (!$(event.target).closest("#customerPicker").length) {
+                customerResults.hide();
+            }
+        });
+
         $("#radbtnNewClient").on("click", function () {
             if ($('#radbtnNewClient').is(':checked'))
                 $("#newClientGroup").show();
@@ -87,6 +244,26 @@
     });
 
 </script>
+
+<style>
+    .action-menu {
+        display: inline-block;
+    }
+
+        .action-menu .dropdown-menu {
+            min-width: 200px;
+        }
+
+            .action-menu .dropdown-menu > li > a {
+                cursor: pointer;
+                padding: 6px 15px;
+            }
+
+                .action-menu .dropdown-menu > li > a:hover {
+                    background-color: #f5f5f5;
+                    color: #000;
+                }
+</style>
 <br />
 <div id="clientTypeGroup" class="form-group">
     <div class="alert alert-info">
@@ -107,9 +284,13 @@
 
                 @using (Html.BeginForm("Index", "Business", FormMethod.Post))
                 {
-
+                    <div id="customerPicker">
+                        <input type="text" id="customerSearch" class="form-control" placeholder="---Select customer---" autocomplete="off" />
+                        <span id="customerPickerArrow"></span>
+                        <div id="customerResults"></div>
+                    </div>
                     @Html.DropDownList("dropdownClient",
-                            new SelectList((IEnumerable)ViewData["RegisteredClients"], "ClientId", "FullName"), "---Select customer---", new { id = "dropClients" , @class="form-control", @style="width:350px;"})
+                            new SelectList((IEnumerable)ViewData["RegisteredClients"], "ClientId", "FullName"), "---Select customer---", new { id = "dropClients", @class = "customer-select-store" })
                     <br />
                     <input id="btnGetClient" type="submit" value="Get Customer" class="btn btn-default" />
 
@@ -144,9 +325,21 @@
     <div class="alert alert-info">
         <h5 style="font-family: italic">Select a search option below.</h5>
         @*License Status : @Html.DropDownList("StatusId", "All License Status") <br/>*@
-        @Html.RadioButton("selectedSearch", "BusinessName")&nbsp;Business Name
-        @Html.RadioButton("selectedSearch", "ClientName")&nbsp;Customer Name
-        @Html.RadioButton("selectedSearch", "IDPassportNumber")&nbsp;ID/Passport
+        @{
+            string selectedSearch = ViewBag.selecetedSearch as string;
+        }
+
+        @Html.RadioButton("selectedSearch", "BusinessName",
+            string.IsNullOrEmpty(selectedSearch) || selectedSearch == "BusinessName")
+        &nbsp; Business Name
+
+        @Html.RadioButton("selectedSearch", "ClientName",
+            selectedSearch == "ClientName")
+        &nbsp; Customer Name
+
+        @Html.RadioButton("selectedSearch", "IDPassportNumber",
+            selectedSearch == "IDPassportNumber")
+        &nbsp; ID/Passport
         @Html.TextBox("inputSearch", ViewBag.FilterValue as string)
         <input type="submit" value="Search" id="btnSearch" />
         <a href="@Url.Action("Index")">
@@ -238,58 +431,62 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.BusinessStatus.StatusName)
                     </td>
-                    <td style="width: 20px">
-                           @{
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
 
+                                @if (item.BusinessStatusId == db.Status.Where(s => s.StatusKey == StatusKeys.BusinessApproved).Select(s => s.StatusId).FirstOrDefault())
+                                {
+                                    if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Edit", new { id = item.BusinessId })">
+                                                <i class="glyphicon glyphicon-pencil"></i> Edit
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Edit", new { id = item.BusinessId })">
+                                            <i class="glyphicon glyphicon-pencil"></i> Edit
+                                        </a>
+                                    </li>
+                                }
 
-                               if (item.BusinessStatusId == db.Status.Where(s => s.StatusKey == StatusKeys.BusinessApproved).Select(s => s.StatusId).FirstOrDefault())
-                               {
-                                   if (User.IsInRole("System Admin") || User.IsInRole("Licensing Manager") || User.IsInRole("Licensing Administrator"))
-                                   {
-                                <a href="@Url.Action("Edit", new { id = item.BusinessId })">
-                                    <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                                    <span class="sr-only">Edit</span>
-                                </a>
-                                   }
-                               }
-                               else
-                               {
-                                <a href="@Url.Action("Edit", new { id = item.BusinessId })">
-                                    <i class="glyphicon glyphicon-pencil" title="Edit"></i>
-                                    <span class="sr-only">Edit</span>
-                                </a>
-                               }
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.BusinessId })">
+                                        <i class="glyphicon glyphicon-list"></i> View Details
+                                    </a>
+                                </li>
 
-                        }
+                                @if (ViewBag.CanAction)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Delete", new { id = item.BusinessId })">
+                                            <i class="glyphicon glyphicon-remove text-danger"></i> Delete
+                                        </a>
+                                    </li>
+                                }
 
-                       
-   
+                                @{
+                                    var hasLicense = db.Licenses.Where(l => l.BusinessId == item.BusinessId && l.IsDeleted == false && l.IsActive).Select(l => l.BusinessId).FirstOrDefault();
+                                    if (item.BusinessStatusId == db.Status.Where(s => s.StatusKey == StatusKeys.BusinessApproved).Select(s => s.StatusId).FirstOrDefault())
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Create", "License", new { id = item.BusinessId })">
+                                                <i class="glyphicon glyphicon-plus"></i> Add License
+                                            </a>
+                                        </li>
+                                    }
+                                }
 
-                        <a href="@Url.Action("Details", new { id = item.BusinessId })">
-                            <i class="glyphicon glyphicon-list" title="View Details"></i>
-                            <span class="sr-only">Details</span>
-                        </a>
-                   @{
-                       if (ViewBag.CanAction)
-                       {
-                    <a href="@Url.Action("Delete", new {id = item.BusinessId})">
-                        <i class="glyphicon glyphicon-remove" title="Delete" style="color:red"></i>
-                    </a>
-                            <span class="sr-only">Delete</span>
-                }
-                        }
-                        @{
-
-                var hasLicense = db.Licenses.Where(l => l.BusinessId == item.BusinessId && l.IsDeleted == false && l.IsActive).Select(l => l.BusinessId).FirstOrDefault(); /*&& (l.IsDeleted == false && l.IsActive)*/
-                if (item.BusinessStatusId == db.Status.Where(s => s.StatusKey == StatusKeys.BusinessApproved).Select(s => s.StatusId).FirstOrDefault())  /* && hasLicense == null*/
-                {
-                    <a href="@Url.Action("Create", "License", new {id = item.BusinessId})">
-                        <i class="glyphicon glyphicon-plus" title="Add License"></i>
-                        <span class="sr-only">Add License</span>
-                    </a>
-                }
-
-                        }
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             }

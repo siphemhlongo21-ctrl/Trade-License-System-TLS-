@@ -39,7 +39,7 @@
     <div id="page_content_inner">
 
         <!-- statistics (small charts) note_add -->
-        <div class="uk-grid">
+        <div class="uk-grid tls-tiles">
             <div>
                 <div class="md-card md-bg-light-green-600">
                     <a class="myDashboardLink" href="/License/NotRenewed">
@@ -155,7 +155,7 @@
 
                                 Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
                                 @Html.PagedListPager(Model, page => Url.Action("Index",
-             new { page, selectedSearch = ViewBag.selecetedSearch, currentFilter = ViewBag.CurrentFilter }))
+                                new { Page_No = page, SearchCriteria = Request.QueryString["SearchCriteria"], Filter_Value = ViewBag.FilterValue }))
 
                             </div>
                             }

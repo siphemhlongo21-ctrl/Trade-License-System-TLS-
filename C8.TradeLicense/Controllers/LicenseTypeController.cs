@@ -11,6 +11,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 using Microsoft.AspNet.Identity;
@@ -51,7 +52,7 @@ namespace C8.TradeLicense.Controllers
             //var licensetypes = db.LicenseTypes.Include(l => l.CreatedByUser).Include(l => l.ModifiedByUser); 
             var licensetypes = db.LicenseTypes.Where(c => c.IsActive == true && c.IsDeleted == false);
             ViewBag.LicenseTypeCount = licensetypes.Count();
-            return View(licensetypes.ToList());
+            return View(licensetypes.ToList().ToSortedLicenseTypes());
         }
 
         // GET: /LicenseType/Details/5

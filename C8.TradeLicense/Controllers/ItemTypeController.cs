@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -33,7 +34,7 @@ namespace C8.TradeLicense.Controllers
         {
             var itemtypes = db.ItemTypes.Include(i => i.CreatedByUser).Include(i => i.ModifiedByUser).Where(i => i.IsDeleted == false && i.IsActive);
             ViewBag.ItemType = itemtypes.Count();
-            return View(itemtypes.ToList());
+            return View(itemtypes.ToList().ItemTypes());
         }
 
         // GET: /ItmeType/Details/5

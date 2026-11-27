@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using C8.TradeLicense.Helpers;
 using C8.TradeLicense.Models;
 using C8.TradeLicense.DataAccessLayer;
 
@@ -27,7 +28,7 @@ namespace C8.TradeLicense.Controllers
                 .Where(c => c.IsActive && c.IsDeleted == false);
             ViewBag.ConditionCount = conditions.Count();
         
-            return View(conditions.ToList());
+            return View(conditions.ToList().ToSortedConditions());
 
         }
 

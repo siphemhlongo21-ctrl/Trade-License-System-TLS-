@@ -11,33 +11,46 @@
     var db = new TradeLicenseDbContext();
 }
 
+<style>
+    .dropdown-menu > li > a.action-link:hover,
+    .dropdown-menu > li > a.action-link:focus {
+        background-color: #ff5540;
+        color: white !important;
+        text-decoration: none;
+    }
+
+        .dropdown-menu > li > a.action-link:hover i,
+        .dropdown-menu > li > a.action-link:focus i {
+            color: white !important;
+        }
+</style>
 <script type="text/javascript">
 
-    $(function () {
-        $('#btnSearch').click(function () {
-            var inp = $("#inputSearch").val();
-            var criteria = $("input[name=selectedSearch]:checked").val();
-            $(document).trigger("clear-alert-id.errormsg");
+        $(function () {
+            $('#btnSearch').click(function () {
+                var inp = $("#inputSearch").val();
+                var criteria = $("input[name=selectedSearch]:checked").val();
+                $(document).trigger("clear-alert-id.errormsg");
 
-            if (criteria == null) {
-                alert("Please choose a search criteria!");
-            }
-            else {
-                if (inp.length <= 0) {
-                    alert("Please enter a value to search for!");
+                if (criteria == null) {
+                    alert("Please choose a search criteria!");
                 }
-            }
-        });
+                else {
+                    if (inp.length <= 0) {
+                        alert("Please enter a value to search for!");
+                    }
+                }
+            });
 
-        $('#SelectionSearch-form').submit(function (e) {
-            if (!$('#inputSearch').val()) {
-                e.preventDefault(); // Prevents Form POST when textbox is empty
-            } else
-                if ($("input[name=selectedSearch]:checked").val() == null) {
-                    e.preventDefault(); // Prevents Form POST when search criteria is not selected
-                }
+            $('#SelectionSearch-form').submit(function (e) {
+                if (!$('#inputSearch').val()) {
+                    e.preventDefault(); // Prevents Form POST when textbox is empty
+                } else
+                    if ($("input[name=selectedSearch]:checked").val() == null) {
+                        e.preventDefault(); // Prevents Form POST when search criteria is not selected
+                    }
+            });
         });
-    });
 </script>
 
 @using (Html.BeginForm("Index", "DepartmentContact", FormMethod.Get))
@@ -55,86 +68,101 @@
     </div>
 }
 @*<p>
-    @Html.ActionLink("Add User", "Create", null, new { @class = "btn btn-outline-warning" })
-</p>*@
+        @Html.ActionLink("Add User", "Create", null, new { @class = "btn btn-outline-warning" })
+    </p>*@
 <div class="panel panel-default">
     <div class="panel-heading">
         <h3 class="panel-title">Department Contacts - <span class="badge">@ViewBag.DepartmentContactCount</span></h3>
     </div>
     <div class="table-responsive">
-       <table class="table">
-    <tr>
-        <th>
-            @Html.DisplayNameFor(model => model.FirstOrDefault()._DepartmentId.DepartmentName)
-        </th>
-        <th>
-            @Html.DisplayName("Name")
-        </th>
-        <th>
-            @Html.DisplayName("Role")
-        </th>
-        <th>
-            @Html.DisplayName("Chief Inspector")
-        </th>
-        <th>
-            @Html.DisplayNameFor(model => model.FirstOrDefault().IsPrinciple)
-        </th>
-        <th></th>
-    </tr>
+        <table class="table">
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.FirstOrDefault()._DepartmentId.DepartmentName)
+                </th>
+                <th>
+                    @Html.DisplayName("Name")
+                </th>
+                <th>
+                    @Html.DisplayName("Role")
+                </th>
+                <th>
+                    @Html.DisplayName("Chief Inspector")
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.FirstOrDefault().IsPrinciple)
+                </th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
 
-    @foreach (var item in Model)
-                {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item._DepartmentId.DepartmentName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.User.FullName)
-            </td>
-            @{
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item._DepartmentId.DepartmentName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.User.FullName)
+                    </td>
+                    @{
 
-                var identityManager = new IdentityManager();
-                var userName = item.User.Username;
-                var userRole = "";
+                        var identityManager = new IdentityManager();
+                        var userName = item.User.Username;
+                        var userRole = "";
 
-                if (userName != "")
-                {
-                    userRole = identityManager.UserManager.GetRoles(identityManager.CurrentUserId(userName)).FirstOrDefault();
-                    if (userRole == null)
-                    {
-                        userRole = string.Empty;
+                        if (userName != "")
+                        {
+                            userRole = identityManager.UserManager.GetRoles(identityManager.CurrentUserId(userName)).FirstOrDefault();
+                            if (userRole == null)
+                            {
+                                userRole = string.Empty;
+                            }
+                        }
+                        else
+                        {
+                            userRole = "Client";
+                        }
                     }
-                }
-                else
-                {
-                    userRole = "Client";
-                }
+                    <td>
+                        @Html.DisplayName(userRole)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.DepartmentHeadContact.User.FullName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.IsPrinciple)
+                    </td>
+                    <td style="vertical-align: middle; text-align: center;">
+                        <div class="dropdown action-menu" style="margin: 0 auto; display: inline-block;">
+                            <button class="btn btn-default btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+
+                                <li>
+                                    <a href="@Url.Action("Details", new { id = item.DepartmentContactId })" class="action-link">
+                                        <i class="glyphicon glyphicon-list-alt"></i> Details
+                                    </a>
+                                </li>
+
+                                @{
+                                    if (item.DepartmentHeadContactId != null || item._DepartmentId.DepartmentStructureType == "Flat")
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Delete", new { id = item.DepartmentContactId })" class="action-link">
+                                                <i class="glyphicon glyphicon-trash"></i> Delete
+                                            </a>
+                                        </li>
+                                    }
+                                }
+
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
             }
-            <td>
-                @Html.DisplayName(userRole)
-            </td>  
-            <td>
-                @Html.DisplayFor(modelItem => item.DepartmentHeadContact.User.FullName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.IsPrinciple)
-            </td>
-            <td>
-                @*@Html.ActionLink("Edit", "Edit", new { id = item.DepartmentContactId }) |*@
-                @Html.ActionLink("Details", "Details", new { id = item.DepartmentContactId }) 
 
-                @{              
-                    if (item.DepartmentHeadContactId != null || item._DepartmentId.DepartmentStructureType == "Flat")
-                    {
-                        @Html.Raw(" ")@Html.Label("|")@Html.Raw(" ")
-                        @Html.ActionLink("Delete", "Delete", new { id = item.DepartmentContactId })
-                    }                 
-                }
-            </td>
-        </tr>
-    }
-
-</table>
+        </table>
         <div align="center">
             Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
             @Html.PagedListPager(Model, page => Url.Action("Index",
@@ -145,5 +173,5 @@
 </div>
 
 <div>
-    @Html.ActionLink("Back to Department List", "Index", "Department",null, new { @class = "btn btn-outline-primary" })
+    @Html.ActionLink("Back to Department List", "Index", "Department", null, new { @class = "btn btn-outline-primary" })
 </div>
